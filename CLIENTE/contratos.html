@@ -1,0 +1,194 @@
+<head>
+    <meta charset="UTF-8">
+
+    <title>Wattron</title>
+
+    <link rel="stylesheet" href="../../CSS/GLOBAIS/reset.css">
+    <link rel="stylesheet" href="../../CSS/GLOBAIS/variaveis.css">
+    <link rel="stylesheet" href="../../CSS/CLIENTE/contratos.css">
+</head>
+
+<body>
+
+    <nav>
+        <a class="logo-redirecionar" href="../GLOBAIS/homepage.html">
+            <img src="../../IMAGENS/logo-ofc.png" class="imglogo-nav">
+            <img src="../../IMAGENS/logotipo.png" class="imglogotipo-nav">
+        </a>
+        <ul class="nav-itens">
+
+            <li><a href="./dashboard.html" class="nav-item">
+                    <span class="material-symbols-outlined">
+                        format_list_bulleted
+                    </span>
+                    <p class="text-nav-item">Painel Geral</p>
+                </a></li>
+
+            <li><a href="./contratos.html" class="nav-item">
+                    <span class="material-symbols-outlined">
+                        article
+                    </span>
+                    <p class="text-nav-item">Contratos</p>
+                </a></li>
+
+            <li><a href="./suporte.html" class="nav-item">
+                    <span class="material-symbols-outlined">
+                        support_agent
+                    </span>
+                    <p class="text-nav-item">Suporte</p>
+                </a></li>
+
+            <li><a href="./perfil.html" class="nav-item">
+                    <span class="material-symbols-outlined">
+                        account_circle
+                    </span>
+                    <p class="text-nav-item">Perfil</p>
+                </a></li>
+
+            <li><a href="login.php" class="nav-item">
+                    <span class="material-symbols-outlined">
+                        logout
+                    </span>
+                    <p class="text-nav-item">Sair</p>
+                </a></li>
+
+        </ul>
+    </nav>
+
+    <main>
+
+        <section class="container-principal">
+
+            <h1 class="title-contratos">Meus contratos:</h1>
+
+            <div class="aviso">
+                <!-- SE NÃO TIVER CONTRATOS, MOSTRAR:-->
+                <p class="text-aviso">
+                    Nenhum contrato vigente
+                    <strong>
+                        Quer aumentar a eficiência da sua empresa?
+                    </strong>
+                    <a href="#" class="botao">
+                        Contrate-nos
+                    </a>
+                </p>
+            </div>
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Nome do Contrato</th>
+                        <th>Status</th>
+                        <th>Data de Início</th>
+                        <th>Data de Vencimento</th>
+                        <th>Detalhes</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr>
+                        <td>
+                            <span class="text-nomecontrato">
+                                VARIAVEL NOME DO CONTRATO
+                            </span>
+                        </td>
+
+                        <!-- SE O STATUS ESTIVER ATIVO ENTÃO MOSTRAR ESSA PARTE AQUI EM BAIXO -->
+                        <td>
+                            <span class="status ativo">
+                                Ativo
+                            </span>
+                        </td>
+                        <td>
+                            <span class="text-datainicio">
+                                01/01/2024
+                            </span>
+                        </td>
+                        <td>
+                            <span class="text-datafim">
+                                01/01/2025
+                            </span>
+                        </td>
+                        <td>
+                            <a href="#" class="link-detalhes-contrato">
+                                <span class="material-symbols-outlined">
+                                    open_in_new
+                                </span>
+                            </a>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <span class="text-nomecontrato">
+                                VARIAVEL NOME DO CONTRATO
+                            </span>
+                        </td>
+
+                        <!-- SE O STATUS ESTIVER ATIVO ENTÃO MOSTRAR ESSA PARTE AQUI EM BAIXO -->
+                        <td>
+                            <span class="status alerta-status">
+                                Atrasado
+                            </span>
+                        </td>
+                        <td>
+                            <span class="text-datainicio">
+                                01/01/2024
+                            </span>
+                        </td>
+                        <td>
+                            <span class="text-datafim">
+                                01/01/2025
+                            </span>
+                        </td>
+                        <td>
+                            <a href="#" class="link-detalhes-contrato">
+                                <span class="material-symbols-outlined">
+                                    open_in_new
+                                </span>
+                            </a>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <span class="text-nomecontrato">
+                                VARIAVEL NOME DO CONTRATO
+                            </span>
+                        </td>
+
+                        <!-- SE O STATUS ESTIVER ATIVO ENTÃO MOSTRAR ESSA PARTE AQUI EM BAIXO -->
+                        <td>
+                            <span class="status manutencao">
+                                Manutenção
+                            </span>
+                        </td>
+                        <td>
+                            <span class="text-datainicio">
+                                01/01/2024
+                            </span>
+                        </td>
+                        <td>
+                            <span class="text-datafim">
+                                01/01/2025
+                            </span>
+                        </td>
+                        <td>
+                            <a href="#" class="link-detalhes-contrato">
+                                <span class="material-symbols-outlined">
+                                    open_in_new
+                                </span>
+                            </a>
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </section>
+
+    </main>
+</body>

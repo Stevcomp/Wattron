@@ -1,0 +1,58 @@
+/* IMPORTS DE FONTES */
+
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap');
+
+/* IMPORTS DE ÍCONES */
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined');
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200');
+
+
+
+/* VARIÁVEIS */
+
+:root {
+
+    /* CORES */
+
+    --azul-escuro: #001D3D;
+    --azul-medio: #00296B;
+    --azul-claro: #1A659E;
+    --azul-header: #05205c;
+    --azul-card: #4e88c2;
+    --amarelo-principal: #F9C824;
+    --amarelo-secundario: #FDC500;
+    --amarelo-claro: #FEDD72;
+    --branco: #ffffff;
+    --preto: #000000;
+    --cinza-fundo: #FAF9F6;
+    --vermelho-alerta: red;
+
+    --verde-sucesso: #22C55E;
+    --amarelo-alerta: #FACC15;
+    --vermelho-cuidado: #EF4444;
+
+    /* FONTES */
+
+    --fonte-principal: "Outfit", sans-serif;
+    --fonte-secundaria: "Plus Jakarta Sans", sans-serif;
+
+    /* SOMBRAS */
+
+    --sombra-padrao:
+        0 4px 10px rgba(0, 0, 0, 0.4);
+
+    --sombra-amarela:
+        0 4px 8px rgba(249, 200, 36, 0.4);
+
+    /* BORDER RADIUS */
+
+    --radius-pequeno: 10px;
+    --radius-medio: 12px;
+    --radius-grande: 20px;
+
+    /* TRANSIÇÕES */
+
+    --transition-rapida: 0.2s ease-in-out;
+    --transition-media: 0.3s ease;
+}
