@@ -1,2 +1,84 @@
-﻿<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wattron | DemonstraÃ§Ã£o</title><link rel="stylesheet" href="demo.css"></head><body><header><a href="#inicio">WATTRON <small>INDUSTRIAL</small></a><nav><a href="#catalogo">CatÃ¡logo</a><a href="#cliente">Cliente</a><a href="#admin">AdministraÃ§Ã£o</a></nav></header><main id="inicio"><p class="tag">DEMONSTRAÃ‡ÃƒO INTERATIVA Â· DADOS FICTÃCIOS</p><h1>Equipamentos para fazer sua operaÃ§Ã£o avanÃ§ar.</h1><p>Explore o catÃ¡logo e simule uma proposta de locaÃ§Ã£o, sem instalaÃ§Ã£o ou cadastro.</p><a class="btn" href="#catalogo">Explorar equipamentos</a><section id="catalogo"><h2>CatÃ¡logo</h2><input id="search" placeholder="Buscar nome ou modelo" aria-label="Buscar equipamento"><div id="cards" class="cards"></div></section><section id="cliente"><h2>Ãrea do cliente Â· demonstraÃ§Ã£o</h2><p id="quote">Selecione equipamentos e datas para ver o orÃ§amento.</p><label>InÃ­cio <input type="date" id="start"></label><label>Fim <input type="date" id="end"></label><label><input type="checkbox" id="delivery" checked> Entrega</label><label>Distância estimada (km) <input type="number" id="distance" value="10" min="0"></label><button id="calc" class="btn">Calcular proposta</button><button id="return" class="btn">Simular solicitação de devolução</button><p id="return-status" role="status"></p></section><section id="admin"><h2>Painel administrativo Â· demonstraÃ§Ã£o</h2><p>OrÃ§amentos pendentes: 3 Â· LocaÃ§Ãµes ativas: 8 Â· Em manutenÃ§Ã£o: 2</p></section></main><footer>Wattron Â· projeto acadÃªmico Â· ambiente demonstrativo</footer><script src="demo.js"></script></body></html>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#112b43">
+  <meta name="description" content="Demonstração interativa da plataforma Wattron para locação de equipamentos industriais.">
+  <title>Wattron | Locação industrial</title>
+  <link rel="stylesheet" href="demo.css">
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  <div class="demo-ribbon">Ambiente demonstrativo · dados fictícios</div>
+  <header class="site-header">
+    <a class="brand" href="#inicio" aria-label="Wattron, início"><img class="brand-logo" src="images/wattron-logo.png" alt="Wattron Locadora"></a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Menu</button>
+    <nav id="main-nav" aria-label="Navegação principal">
+      <a href="#catalogo">Equipamentos</a><a href="#simulador">Simular locação</a><a href="#cliente">Área do cliente</a><a href="#admin">Painel administrativo</a>
+    </nav>
+  </header>
 
+  <main id="conteudo">
+    <section class="hero" id="inicio">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> PRONTOS PARA O PRÓXIMO PROJETO</p>
+        <h1>Equipamento certo.<br><em>Trabalho em movimento.</em></h1>
+        <p class="hero-lead">Uma plataforma para encontrar, cotar e acompanhar a locação de equipamentos industriais com clareza em cada etapa.</p>
+        <div class="hero-actions"><a class="button button-yellow" href="#catalogo">Explorar equipamentos <span aria-hidden="true">→</span></a><a class="text-link" href="#simulador">Simular orçamento</a></div>
+        <div class="hero-note"><span class="check-icon" aria-hidden="true">✓</span> Do catálogo à devolução, em um só lugar</div>
+      </div>
+      <div class="hero-art" aria-label="Trator de esteiras Wattron em operação" role="img">
+        <div class="art-sun"></div><div class="art-lines"></div><div class="art-machine"><div class="machine-boom"></div><div class="machine-cab"><i></i></div><div class="machine-body"></div><div class="machine-track"><b></b><b></b><b></b><b></b></div><div class="machine-bucket"></div></div>
+        <img class="hero-equipment" src="images/equipamento-trator.png" alt="">
+        <div class="art-caption"><b>FORÇA PARA CONSTRUIR</b><span>Equipamentos selecionados para sua operação.</span></div>
+        <div class="art-index">01 <span>/</span> 03</div>
+      </div>
+      <div class="hero-bottom"><span>LOCAÇÃO SIMPLES, OPERAÇÃO SEGURA</span><span class="hero-scroll">Role para explorar <b aria-hidden="true">↓</b></span></div>
+    </section>
+
+    <section class="trust-row" aria-label="Diferenciais"><div><strong>01</strong><span>Catálogo organizado</span></div><div><strong>02</strong><span>Orçamentos transparentes</span></div><div><strong>03</strong><span>Acompanhamento completo</span></div><div class="trust-note">Tecnologia que mantém<br>seu projeto em movimento.</div></section>
+
+    <section class="section catalog-section" id="catalogo">
+      <div class="section-heading"><div><p class="eyebrow">CATÁLOGO</p><h2>Equipamentos para cada etapa</h2><p>Explore opções e encontre a máquina ideal para sua operação.</p></div><span class="section-count" id="catalog-count">03 EQUIPAMENTOS</span></div>
+      <div class="catalog-tools"><label class="search-field"><span class="sr-only">Buscar equipamentos</span><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Buscar por nome, marca ou modelo"></label><label class="filter-field"><span class="sr-only">Filtrar categoria</span><select id="category-filter"><option value="">Todas as categorias</option></select></label><label class="filter-field"><span class="sr-only">Ordenar catálogo</span><select id="sort-order"><option value="featured">Em destaque</option><option value="price-asc">Menor diária</option><option value="price-desc">Maior diária</option><option value="name">Nome A–Z</option></select></label></div>
+      <div class="availability-tools"><label>Período para consultar disponibilidade <input id="availability-start" type="date"></label><label>até <input id="availability-end" type="date"></label><button id="check-availability" class="button button-outline" type="button">Consultar período</button><button id="clear-filters" class="button button-quiet" type="button">Limpar filtros</button></div>
+      <p id="catalog-status" class="status-line" aria-live="polite"></p>
+      <div id="equipment-grid" class="equipment-grid"></div>
+      <div id="empty-state" class="empty-state" hidden><span class="empty-icon" aria-hidden="true">⌕</span><h3>Nenhum equipamento encontrado</h3><p>Experimente mudar a busca ou remover algum filtro.</p><button class="button button-outline" type="button" id="empty-clear">Limpar filtros</button></div>
+    </section>
+
+    <section class="quote-section" id="simulador">
+      <div class="quote-intro"><p class="eyebrow eyebrow-light">SIMULADOR DE LOCAÇÃO</p><h2>Monte uma proposta<br><em>do seu jeito.</em></h2><p>Escolha o equipamento, informe o período e veja uma estimativa clara. A proposta fica salva nesta demonstração.</p><div class="quote-steps"><span><b>1</b> Equipamento</span><span><b>2</b> Período e entrega</span><span><b>3</b> Estimativa</span></div></div>
+      <form id="quote-form" class="quote-form" novalidate>
+        <div class="form-title"><span>01 / SIMULAR ORÇAMENTO</span><span class="demo-pill">DEMONSTRAÇÃO</span></div>
+        <label class="form-label" for="quote-equipment">Equipamento</label><select id="quote-equipment" required></select>
+        <div class="form-row"><label class="form-label" for="quote-quantity">Quantidade<input id="quote-quantity" type="number" min="1" step="1" value="1" required></label><label class="form-label" for="quote-start">Data inicial<input id="quote-start" type="date" required></label><label class="form-label" for="quote-end">Data final<input id="quote-end" type="date" required></label></div>
+        <fieldset class="delivery-options"><legend>Como prefere receber?</legend><label><input type="radio" name="delivery-mode" value="pickup" checked> Retirada presencial <small>Sem custo de frete</small></label><label><input type="radio" name="delivery-mode" value="delivery"> Entrega estimada <small>R$ 6,75 por km</small></label></fieldset>
+        <label class="form-label distance-field" id="distance-field" for="quote-distance" hidden>Distância estimada (km)<input id="quote-distance" type="number" min="0" step="0.1" value="10"><small>Estimativa demonstrativa; o valor final pode ser confirmado pela equipe.</small></label>
+        <button class="button button-yellow button-wide" type="submit">Calcular proposta <span aria-hidden="true">→</span></button>
+        <div id="quote-result" class="quote-result" aria-live="polite" hidden></div>
+      </form>
+    </section>
+
+    <section class="section portal-section" id="cliente">
+      <div class="section-heading"><div><p class="eyebrow">PORTAL DO CLIENTE</p><h2>Acompanhe cada etapa</h2><p>Veja orçamentos, locações e solicitações de devolução em um só painel.</p></div><button class="button button-outline" id="reset-demo" type="button">Restaurar dados de exemplo</button></div>
+      <div class="portal-layout"><aside class="portal-menu"><span class="portal-avatar">DC</span><b>Cliente demonstrativo</b><small>Visão de exemplo</small><a class="selected" href="#client-quotes">Orçamentos <span>›</span></a><a href="#client-rentals">Minhas locações <span>›</span></a><a href="#client-history">Histórico <span>›</span></a></aside><div class="portal-content"><div class="portal-topline"><div><span class="eyebrow">VISÃO GERAL</span><h3>Olá! Este é seu espaço de locação.</h3></div><span class="demo-pill">MODO DEMONSTRAÇÃO</span></div><div class="mini-stats"><article><span>Orçamentos abertos</span><b id="client-open-count">0</b><small>Aguardando análise</small></article><article><span>Locações ativas</span><b id="client-active-count">0</b><small>Em acompanhamento</small></article><article><span>Próxima devolução</span><b id="client-next-return">—</b><small>Data prevista</small></article></div><div class="portal-list" id="client-quotes"><div class="list-heading"><h3>Orçamentos recentes</h3><span>ATUALIZADO NESTA DEMO</span></div><div id="quote-list"></div></div><div class="portal-list" id="client-rentals"><div class="list-heading"><h3>Minhas locações</h3><span>ACOMPANHAMENTO</span></div><div id="rental-list"></div></div><div class="portal-list" id="client-history"><div class="list-heading"><h3>Histórico de locações</h3><span>REGISTROS FICTÍCIOS</span></div><div id="history-list"></div></div></div></div>
+    </section>
+
+    <section class="admin-section" id="admin"><div class="section-heading"><div><p class="eyebrow eyebrow-light">PAINEL ADMINISTRATIVO</p><h2>Operação em uma visão</h2><p>Indicadores e rotinas de exemplo da gestão Wattron.</p></div><span class="demo-pill demo-pill-dark">DADOS SIMULADOS</span></div>
+      <div class="admin-metrics"><article><span>Equipamentos cadastrados</span><b id="metric-equipment">0</b><small>Catálogo ativo</small></article><article><span>Locações em andamento</span><b id="metric-rentals">0</b><small>Em operação</small></article><article><span>Devoluções pendentes</span><b id="metric-returns">0</b><small>Aguardando recebimento</small></article><article><span>Orçamentos pendentes</span><b id="metric-quotes">0</b><small>Solicitações recentes</small></article></div>
+      <div class="admin-panels"><article class="chart-card"><div class="chart-heading"><div><span class="eyebrow">RECEITA DE EXEMPLO</span><h3>Movimentação mensal</h3></div><span>ÚLTIMOS 6 MESES</span></div><div class="bar-chart" id="revenue-chart" role="img" aria-label="Gráfico demonstrativo de receita mensal"></div></article><article class="chart-card situation-card"><div class="chart-heading"><div><span class="eyebrow">FROTA</span><h3>Situação dos equipamentos</h3></div></div><div class="donut-wrap"><div class="donut" id="equipment-donut"><span><b id="donut-total">0</b><small>unidades</small></span></div><div class="legend" id="equipment-legend"></div></div></article></div>
+      <div class="admin-table-wrap"><div class="list-heading"><h3>Fila de devoluções</h3><span>CONFIRMAÇÃO ADMINISTRATIVA SIMULADA</span></div><div class="table-scroll"><table><thead><tr><th>Locação</th><th>Equipamento</th><th>Status</th><th>Ação</th></tr></thead><tbody id="admin-return-list"></tbody></table></div><div id="admin-empty" class="admin-empty" hidden>Nenhuma devolução pendente neste momento.</div></div>
+      <div class="admin-table-wrap maintenance-table"><div class="list-heading"><h3>Manutenções abertas</h3><span>DISPONIBILIDADE LIBERADA AO CONCLUIR</span></div><div class="table-scroll"><table><thead><tr><th>Ordem</th><th>Equipamento</th><th>Unidades</th><th>Status</th><th>Ação</th></tr></thead><tbody id="admin-maintenance-list"></tbody></table></div><div id="maintenance-empty" class="admin-empty" hidden>Nenhuma manutenção em andamento.</div></div>
+      <p class="admin-footnote">Os indicadores, gráficos e registros desta área são fictícios e não representam transações reais.</p>
+    </section>
+
+    <section class="closing-cta"><div><p class="eyebrow eyebrow-light">WATTRON</p><h2>Mais clareza para<br>manter seu projeto em movimento.</h2></div><a class="button button-yellow" href="#catalogo">Voltar ao catálogo <span aria-hidden="true">↑</span></a></section>
+  </main>
+  <footer class="site-footer"><a class="brand" href="#inicio"><span class="brand-mark" aria-hidden="true">W</span><span>WATTRON<small>LOCAÇÃO INDUSTRIAL</small></span></a><span>Projeto acadêmico · demonstração interativa · dados fictícios</span><a href="#inicio">Voltar ao topo ↑</a></footer>
+  <dialog id="equipment-dialog" aria-labelledby="dialog-title"><button class="dialog-close" type="button" aria-label="Fechar detalhes">×</button><div id="dialog-content"></div></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="demo.js" defer></script>
+</body>
+</html>
