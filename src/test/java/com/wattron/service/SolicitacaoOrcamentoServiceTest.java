@@ -86,6 +86,17 @@ class SolicitacaoOrcamentoServiceTest {
     }
 
     @Test
+    void exigeDistanciaInformadaQuandoClienteEscolheEntrega() {
+        var form = formulario(LocalDate.now(), LocalDate.now(), 1);
+        form.setEntrega(true);
+
+        assertThrows(OrcamentoIndisponivelException.class,
+                () -> service.solicitar("cliente@example.com", form));
+
+        verify(orcamentos, never()).save(any());
+    }
+
+    @Test
     void entregaUsaDistanciaInformadaECalculaTarifaEstimativa() {
         var form = formulario(LocalDate.now(), LocalDate.now(), 1);
         form.setEntrega(true);

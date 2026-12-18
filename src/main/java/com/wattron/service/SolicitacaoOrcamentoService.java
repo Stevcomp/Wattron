@@ -38,6 +38,12 @@ public class SolicitacaoOrcamentoService {
         if (form.getDataInicio() == null || form.getDataFim() == null || form.getDataFim().isBefore(form.getDataInicio())) {
             throw new OrcamentoIndisponivelException("Informe um período válido para a locação.");
         }
+        if (form.isEntrega() && form.getDistanciaKm() == null) {
+            throw new OrcamentoIndisponivelException("Informe a distância estimada para calcular a entrega.");
+        }
+        if (form.getDistanciaKm() != null && form.getDistanciaKm().signum() < 0) {
+            throw new OrcamentoIndisponivelException("A distância estimada não pode ser negativa.");
+        }
         var cliente = clientes.findByUsuario_EmailIgnoreCase(emailCliente)
                 .orElseThrow(() -> new OrcamentoIndisponivelException("Não encontramos o perfil deste cliente."));
         var endereco = enderecos.findByIdAndCliente_Usuario_EmailIgnoreCase(form.getEnderecoId(), emailCliente)
@@ -52,9 +58,6 @@ public class SolicitacaoOrcamentoService {
         int dias = calculadora.calcularDiarias(form.getDataInicio(), form.getDataFim());
         BigDecimal subtotal = calculadora.calcularItem(equipamento.getValorDiaria(), form.getQuantidade(), dias);
         String numero = "ORC-" + UUID.randomUUID().toString().replace("-", "").substring(0, 12).toUpperCase(java.util.Locale.ROOT);
-        if (form.getDistanciaKm() != null && form.getDistanciaKm().signum() < 0) {
-            throw new OrcamentoIndisponivelException("A distância estimada não pode ser negativa.");
-        }
         BigDecimal distancia = form.isEntrega()
                 ? (form.getDistanciaKm() == null ? DISTANCIA_PADRAO_KM : form.getDistanciaKm())
                 : DISTANCIA_PADRAO_KM;
