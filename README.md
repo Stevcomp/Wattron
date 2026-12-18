@@ -4,9 +4,9 @@ Projeto acadêmico desenvolvido em equipe para apoiar uma empresa de equipamento
 
 ## Estado da migração
 
-A aplicação Java usa Java 21, Spring Boot, Spring MVC, Thymeleaf, Spring Data JPA, Spring Security e MySQL. A estrutura atual tem entidades de usuário, cliente, endereço, categoria e equipamento, repositórios, autenticação por sessão e a primeira versão do catálogo público. O esquema de referência e dados demonstrativos ficam em `Wattron.sql`; o Hibernate valida o esquema existente em vez de alterá-lo automaticamente.
+A aplicação Java usa Java 21, Spring Boot, Spring MVC, Thymeleaf, Spring Data JPA, Spring Security e MySQL. A estrutura atual tem cadastro e autenticação por sessão, catálogo público, endereços privados e solicitação de orçamento com preço congelado e verificação transacional de estoque. O esquema de referência e dados demonstrativos ficam em `Wattron.sql`; o Hibernate valida o esquema existente em vez de alterá-lo automaticamente.
 
-Fluxo disponível: navegador → `CatalogoController` → `EquipamentoRepository`/`CategoriaRepository` → MySQL → modelos Thymeleaf. Cadastro e autenticação já têm serviço, DTO validável e `UserDetailsService`; as áreas de orçamento, pagamento, contrato, suporte e manutenção ainda estão em migração.
+Fluxos disponíveis: navegador → controladores MVC → serviços → repositórios JPA → MySQL → modelos Thymeleaf. Orçamentos pendentes reservam estoque por 30 minutos e armazenam um snapshot dos dados e preço do equipamento. Pagamento, contrato, suporte e administração ainda estão em migração.
 
 ## Requisitos
 
@@ -35,7 +35,7 @@ A aplicação fica em `http://localhost:8080`. O SQL não cria uma senha adminis
 ./mvnw.cmd package
 ```
 
-Os testes atuais cobrem cálculos de diárias, frete, subtotal e período inválido. O banco MySQL deve estar disponível para validar o esquema e iniciar a aplicação.
+Os testes atuais cobrem cálculos de orçamento, cadastro e validação de endereços e estoque. O banco MySQL deve estar disponível para validar o esquema e iniciar a aplicação; a consulta de disponibilidade precisa de validação integrada em um MySQL local.
 
 ## Próximas frentes
 
