@@ -58,4 +58,21 @@ public class Manutencao {
     public LocalDate getPrevisaoFim() { return previsaoFim; }
     public LocalDate getConcluidaEm() { return concluidaEm; }
     public StatusManutencao getStatus() { return status; }
+
+    public void iniciar(LocalDate hoje) {
+        if (status != StatusManutencao.AGENDADA) throw new IllegalStateException("Somente manutenções agendadas podem ser iniciadas.");
+        if (inicio.isAfter(hoje)) throw new IllegalStateException("A manutenção só pode ser iniciada na data agendada.");
+        status = StatusManutencao.EM_ANDAMENTO;
+    }
+
+    public void concluir(LocalDate data) {
+        if (status != StatusManutencao.EM_ANDAMENTO) throw new IllegalStateException("Inicie a manutenção antes de concluí-la.");
+        status = StatusManutencao.CONCLUIDA;
+        concluidaEm = data;
+    }
+
+    public void cancelar() {
+        if (status != StatusManutencao.AGENDADA) throw new IllegalStateException("Só é possível cancelar uma manutenção agendada.");
+        status = StatusManutencao.CANCELADA;
+    }
 }

@@ -35,6 +35,10 @@ public interface EquipamentoRepository extends JpaRepository<Equipamento, Long> 
     @Query("select e from Equipamento e join fetch e.categoria c where e.id = :id and e.ativo = true and c.ativa = true")
     java.util.Optional<Equipamento> findByIdAndAtivoTrueForUpdate(@Param("id") Long id);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select e from Equipamento e where e.id = :id")
+    java.util.Optional<Equipamento> findByIdForUpdate(@Param("id") Long id);
+
     @Query(value = """
             SELECT GREATEST(e.quantidade_total
                 - COALESCE((SELECT SUM(io.quantidade) FROM itens_orcamento io

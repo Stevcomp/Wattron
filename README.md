@@ -40,7 +40,7 @@ Os testes atuais cobrem cálculos, cadastro, validação de endereços, fluxo JP
 ## Próximas frentes
 
 1. Concluir a administração de usuários e controles de acesso.
-2. Completar ações de contrato, cancelamento e ciclo de manutenção.
+2. Completar ações de contrato e cancelamento.
 3. Validar esquema e consultas contra MySQL e ampliar testes de segurança web.
 
 As telas PHP continuam recuperáveis e executáveis no ambiente legado; a migração é incremental para permitir comparação e preservar o trabalho da equipe original.

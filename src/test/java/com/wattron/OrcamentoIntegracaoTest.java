@@ -6,6 +6,7 @@ import com.wattron.dto.SolicitacaoOrcamentoForm;
 import com.wattron.dto.ChamadoForm;
 import com.wattron.dto.CategoriaForm;
 import com.wattron.dto.EquipamentoForm;
+import com.wattron.dto.ManutencaoForm;
 import com.wattron.model.Categoria;
 import com.wattron.model.Cliente;
 import com.wattron.model.Endereco;
@@ -15,6 +16,7 @@ import com.wattron.model.Usuario;
 import com.wattron.model.MetodoPagamento;
 import com.wattron.model.Chamado;
 import com.wattron.model.StatusChamado;
+import com.wattron.model.StatusManutencao;
 import com.wattron.repository.CategoriaRepository;
 import com.wattron.repository.ClienteRepository;
 import com.wattron.repository.EnderecoRepository;
@@ -25,6 +27,7 @@ import com.wattron.service.ContratoService;
 import com.wattron.service.PagamentoSimuladoService;
 import com.wattron.service.ChamadoService;
 import com.wattron.service.AdminCatalogoService;
+import com.wattron.service.AdminManutencaoService;
 import com.wattron.repository.ChamadoRepository;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -68,6 +71,7 @@ class OrcamentoIntegracaoTest {
     @Autowired private PagamentoSimuladoService pagamentoService;
     @Autowired private ChamadoService chamadoService;
     @Autowired private AdminCatalogoService adminCatalogo;
+    @Autowired private AdminManutencaoService adminManutencao;
     @Autowired private ChamadoRepository chamados;
     @Autowired private WebApplicationContext webContext;
     private MockMvc mvc;
@@ -232,5 +236,44 @@ class OrcamentoIntegracaoTest {
                         .param("descricao", "Equipamentos de solda"))
                 .andExpect(status().is3xxRedirection());
         assertEquals("soldagem", categorias.findBySlugAndAtivaTrue("soldagem").orElseThrow().getSlug());
+    }
+
+    @Test
+    void manutencaoReservaEstoqueAcompanhaEstadosELiberaUnidadesAoConcluir() throws Exception {
+        mvc.perform(get("/admin/manutencoes").with(user("admin@example.com").roles("ADMINISTRADOR")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin/manutencoes"));
+        mvc.perform(get("/admin/manutencoes/nova").with(user("admin@example.com").roles("ADMINISTRADOR")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin/manutencao-formulario"));
+        mvc.perform(get("/admin/manutencoes").with(user("cliente@example.com").roles("CLIENTE")))
+                .andExpect(status().isForbidden());
+
+        var form = new ManutencaoForm();
+        form.setEquipamentoId(equipamento.getId());
+        form.setQuantidade(1);
+        form.setMotivo("Revisão preventiva");
+        form.setObservacoes("Verificar conexões elétricas");
+        form.setInicio(LocalDate.now());
+        form.setPrevisaoFim(LocalDate.now().plusDays(1));
+        assertEquals(2, equipamentos.calcularDisponibilidade(equipamento.getId(), form.getInicio(), form.getPrevisaoFim()));
+
+        var manutencao = adminManutencao.agendar(form);
+        assertEquals(1, equipamentos.calcularDisponibilidade(equipamento.getId(), form.getInicio(), form.getPrevisaoFim()));
+        var conflito = new ManutencaoForm();
+        conflito.setEquipamentoId(equipamento.getId());
+        conflito.setQuantidade(2);
+        conflito.setMotivo("Conflito de estoque");
+        conflito.setInicio(form.getInicio());
+        conflito.setPrevisaoFim(form.getPrevisaoFim());
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class, () -> adminManutencao.agendar(conflito));
+
+        adminManutencao.iniciar(manutencao.getId());
+        assertEquals(StatusManutencao.EM_ANDAMENTO, manutencao.getStatus());
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class, () -> adminManutencao.cancelar(manutencao.getId()));
+        adminManutencao.concluir(manutencao.getId());
+        assertEquals(StatusManutencao.CONCLUIDA, manutencao.getStatus());
+        assertEquals(LocalDate.now(), manutencao.getConcluidaEm());
+        assertEquals(2, equipamentos.calcularDisponibilidade(equipamento.getId(), form.getInicio(), form.getPrevisaoFim()));
     }
 }
