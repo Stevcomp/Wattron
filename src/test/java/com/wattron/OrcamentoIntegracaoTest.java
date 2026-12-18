@@ -1,0 +1,132 @@
+package com.wattron;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import com.wattron.dto.SolicitacaoOrcamentoForm;
+import com.wattron.model.Categoria;
+import com.wattron.model.Cliente;
+import com.wattron.model.Endereco;
+import com.wattron.model.Equipamento;
+import com.wattron.model.Perfil;
+import com.wattron.model.Usuario;
+import com.wattron.model.MetodoPagamento;
+import com.wattron.repository.CategoriaRepository;
+import com.wattron.repository.ClienteRepository;
+import com.wattron.repository.EnderecoRepository;
+import com.wattron.repository.EquipamentoRepository;
+import com.wattron.repository.UsuarioRepository;
+import com.wattron.service.SolicitacaoOrcamentoService;
+import com.wattron.service.ContratoService;
+import com.wattron.service.PagamentoSimuladoService;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.context.WebApplicationContext;
+import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
+import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
+import static org.hamcrest.Matchers.containsString;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
+
+@SpringBootTest
+@TestPropertySource(properties = {
+        "spring.datasource.url=jdbc:h2:mem:wattron;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE",
+        "spring.datasource.username=sa",
+        "spring.datasource.password=",
+        "spring.datasource.driver-class-name=org.h2.Driver",
+        "spring.jpa.hibernate.ddl-auto=create-drop",
+        "spring.jpa.open-in-view=false",
+})
+@Transactional
+class OrcamentoIntegracaoTest {
+    @Autowired private CategoriaRepository categorias;
+    @Autowired private UsuarioRepository usuarios;
+    @Autowired private ClienteRepository clientes;
+    @Autowired private EnderecoRepository enderecos;
+    @Autowired private EquipamentoRepository equipamentos;
+    @Autowired private SolicitacaoOrcamentoService solicitacoes;
+    @Autowired private ContratoService contratoService;
+    @Autowired private PagamentoSimuladoService pagamentoService;
+    @Autowired private WebApplicationContext webContext;
+    private MockMvc mvc;
+
+    @BeforeEach
+    void prepararMockMvc() {
+        mvc = MockMvcBuilders.webAppContextSetup(webContext).apply(springSecurity()).build();
+    }
+
+    private Equipamento equipamento;
+    private Endereco endereco;
+
+    @BeforeEach
+    void prepararDados() {
+        var categoria = categorias.save(new Categoria("Terraplanagem", "terraplanagem", "Equipamentos de solo"));
+        var usuario = usuarios.save(new Usuario("Cliente Demo", "cliente@example.com", "hash", Perfil.CLIENTE));
+        var cliente = clientes.save(new Cliente(usuario, null, "11999990000"));
+        endereco = enderecos.save(new Endereco(cliente, "Obra", "01001-000", "Rua A", "10",
+                null, "Centro", "São Paulo", "SP"));
+        equipamento = equipamentos.save(new Equipamento(categoria, "Escavadeira", "Demo", "EX-200",
+                "Máquina para demonstração", new BigDecimal("100.00"), 2));
+    }
+
+    @Test
+    void consultaDisponibilidadeELancaReservaAoCriarOrcamento() {
+        var inicio = LocalDate.now().plusDays(1);
+        var fim = inicio.plusDays(1);
+        assertEquals(2, equipamentos.calcularDisponibilidade(equipamento.getId(), inicio, fim));
+
+        var form = new SolicitacaoOrcamentoForm();
+        form.setEquipamentoId(equipamento.getId());
+        form.setEnderecoId(endereco.getId());
+        form.setDataInicio(inicio);
+        form.setDataFim(fim);
+        form.setQuantidade(1);
+        var quote = solicitacoes.solicitar("cliente@example.com", form);
+
+        assertEquals(new BigDecimal("200.00"), quote.getTotal());
+        assertEquals(1, equipamentos.calcularDisponibilidade(equipamento.getId(), inicio, fim));
+    }
+
+    @Test
+    void aprovaOrcamentoCriaContratoELocacaoEPermitePagamentoDemo() {
+        var inicio = LocalDate.now().plusDays(1);
+        var form = new SolicitacaoOrcamentoForm();
+        form.setEquipamentoId(equipamento.getId());
+        form.setEnderecoId(endereco.getId());
+        form.setDataInicio(inicio);
+        form.setDataFim(inicio.plusDays(1));
+        form.setQuantidade(1);
+        var orcamento = solicitacoes.solicitar("cliente@example.com", form);
+
+        var contrato = contratoService.aprovarOrcamento(orcamento.getId());
+        var pagamento = pagamentoService.pagar("cliente@example.com", contrato.getId(), MetodoPagamento.PIX_SIMULADO);
+
+        assertEquals(1, contrato.getLocacoes().size());
+        assertEquals(MetodoPagamento.PIX_SIMULADO, pagamento.getMetodo());
+        assertEquals("CONFIRMADO", pagamento.getStatus().name());
+    }
+
+    @Test
+    void publicaInicioCatalogoEDetalheComThymeleaf() throws Exception {
+        mvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("public/home"))
+                .andExpect(content().string(containsString("Wattron")));
+        mvc.perform(get("/catalogo"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("public/catalogo"))
+                .andExpect(content().string(containsString("Escavadeira")));
+        mvc.perform(get("/catalogo/" + equipamento.getId()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("public/equipamento"))
+                .andExpect(content().string(containsString("Solicitar orçamento")));
+    }
+}

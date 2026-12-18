@@ -22,6 +22,11 @@ public class Categoria {
     private boolean ativa = true;
 
     protected Categoria() { }
+    public Categoria(String nome, String slug, String descricao) {
+        this.nome = nome;
+        this.slug = slug;
+        this.descricao = descricao;
+    }
     public Long getId() { return id; }
     public String getNome() { return nome; }
     public String getSlug() { return slug; }

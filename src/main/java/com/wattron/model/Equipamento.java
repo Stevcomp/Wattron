@@ -40,6 +40,16 @@ public class Equipamento {
     private long versao;
 
     protected Equipamento() { }
+    public Equipamento(Categoria categoria, String nome, String marca, String modelo,
+                       String descricao, BigDecimal valorDiaria, int quantidadeTotal) {
+        this.categoria = categoria;
+        this.nome = nome;
+        this.marca = marca;
+        this.modelo = modelo;
+        this.descricao = descricao;
+        this.valorDiaria = valorDiaria;
+        this.quantidadeTotal = quantidadeTotal;
+    }
     public Long getId() { return id; }
     public Categoria getCategoria() { return categoria; }
     public String getNome() { return nome; }

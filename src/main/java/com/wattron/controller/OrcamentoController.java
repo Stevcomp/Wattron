@@ -4,6 +4,10 @@ import com.wattron.dto.SolicitacaoOrcamentoForm;
 import com.wattron.repository.EnderecoRepository;
 import com.wattron.repository.EquipamentoRepository;
 import com.wattron.repository.OrcamentoRepository;
+import com.wattron.repository.ContratoRepository;
+import com.wattron.repository.PagamentoRepository;
+import com.wattron.model.MetodoPagamento;
+import com.wattron.service.PagamentoSimuladoService;
 import com.wattron.service.OrcamentoIndisponivelException;
 import com.wattron.service.SolicitacaoOrcamentoService;
 import jakarta.validation.Valid;
@@ -23,13 +27,56 @@ public class OrcamentoController {
     private final EnderecoRepository enderecos;
     private final OrcamentoRepository orcamentos;
     private final SolicitacaoOrcamentoService solicitacoes;
+    private final ContratoRepository contratos;
+    private final PagamentoSimuladoService pagamentoService;
+    private final PagamentoRepository pagamentos;
 
     public OrcamentoController(EquipamentoRepository equipamentos, EnderecoRepository enderecos,
-                               OrcamentoRepository orcamentos, SolicitacaoOrcamentoService solicitacoes) {
+                               OrcamentoRepository orcamentos, SolicitacaoOrcamentoService solicitacoes,
+                               ContratoRepository contratos,
+                               PagamentoSimuladoService pagamentoService, PagamentoRepository pagamentos) {
         this.equipamentos = equipamentos;
         this.enderecos = enderecos;
         this.orcamentos = orcamentos;
         this.solicitacoes = solicitacoes;
+        this.contratos = contratos;
+        this.pagamentoService = pagamentoService;
+        this.pagamentos = pagamentos;
+    }
+
+    @GetMapping("/cliente/contratos")
+    public String contratos(Authentication autenticacao, Model model) {
+        model.addAttribute("contratos", contratos.findAllByOrcamento_Cliente_Usuario_EmailIgnoreCaseOrderByIdDesc(autenticacao.getName()));
+        return "cliente/contratos";
+    }
+
+    @GetMapping("/cliente/contratos/{id}")
+    public String contrato(@PathVariable Long id, Authentication autenticacao, Model model) {
+        var contrato = contratos.findByIdAndOrcamento_Cliente_Usuario_EmailIgnoreCase(id, autenticacao.getName())
+                .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND));
+        model.addAttribute("contrato", contrato);
+        model.addAttribute("metodosPagamento", MetodoPagamento.values());
+        model.addAttribute("pagamento", new PagamentoForm());
+        model.addAttribute("pagamentoExistente", pagamentos.findFirstByContrato_IdOrderByIdDesc(id).orElse(null));
+        return "cliente/contrato-detalhe";
+    }
+
+    @PostMapping("/cliente/contratos/{id}/pagamentos")
+    public String pagar(@PathVariable Long id, @ModelAttribute("pagamento") PagamentoForm form,
+                        Authentication autenticacao, Model model) {
+        try {
+            pagamentoService.pagar(autenticacao.getName(), id, form.getMetodo());
+            return "redirect:/cliente/contratos/" + id + "?pagamento";
+        } catch (com.wattron.service.OrcamentoIndisponivelException e) {
+            var contrato = contratos.findByIdAndOrcamento_Cliente_Usuario_EmailIgnoreCase(id, autenticacao.getName())
+                    .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND));
+            model.addAttribute("contrato", contrato);
+            model.addAttribute("metodosPagamento", MetodoPagamento.values());
+            model.addAttribute("pagamento", form);
+            model.addAttribute("pagamentoExistente", pagamentos.findFirstByContrato_IdOrderByIdDesc(id).orElse(null));
+            model.addAttribute("erroPagamento", e.getMessage());
+            return "cliente/contrato-detalhe";
+        }
     }
 
     @GetMapping("/orcamentos")

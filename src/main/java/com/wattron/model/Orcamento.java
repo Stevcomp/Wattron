@@ -82,6 +82,18 @@ public class Orcamento {
         item.definirOrcamento(this);
     }
 
+    public void aprovar() {
+        if (status != StatusOrcamento.PENDENTE) throw new IllegalStateException("Apenas orçamentos pendentes podem ser aprovados.");
+        status = StatusOrcamento.APROVADO;
+    }
+
+    public void recusar(String motivo) {
+        if (status != StatusOrcamento.PENDENTE) throw new IllegalStateException("Apenas orçamentos pendentes podem ser recusados.");
+        status = StatusOrcamento.RECUSADO;
+        justificativa = motivo;
+        reservaExpiraEm = null;
+    }
+
     public Long getId() { return id; }
     public String getNumero() { return numero; }
     public Cliente getCliente() { return cliente; }
