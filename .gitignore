@@ -8,3 +8,7 @@ AGENTS.md
 *.log
 /uploads/
 /.tools/
+/target/
+/.env.example.local
+/.DS_Store
+Thumbs.db

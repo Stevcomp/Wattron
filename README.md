@@ -1,47 +1,48 @@
 # Wattron
 
-Projeto acadêmico desenvolvido em equipe para apoiar uma empresa de equipamentos de mecatrônica industrial. O produto conecta clientes e equipe administrativa em jornadas de catálogo, orçamentos, contratos e suporte. Os créditos e a implementação original em PHP foram preservados nas pastas `ADMINISTRADOR/`, `CLIENTE/`, `GLOBAIS/` e `PARTES/` enquanto a migração incremental para Java avança.
+Plataforma acadêmica de locação de equipamentos industriais. Clientes consultam catálogo, solicitam orçamentos e acompanham contratos; administradores gerenciam catálogo, solicitações, manutenção e suporte.
 
-## Estado da migração
+## Stack e arquitetura
 
-A aplicação Java usa Java 21, Spring Boot, Spring MVC, Thymeleaf, Spring Data JPA, Spring Security e MySQL. Inclui cadastro e login, catálogo público, painel do cliente, orçamentos com reserva de estoque, contratos e pagamentos demonstrativos, gestão administrativa de usuários/categorias/equipamentos, manutenção e suporte por chamados. O esquema de referência e dados demonstrativos ficam em `Wattron.sql`; o Hibernate valida o esquema existente em vez de alterá-lo automaticamente.
+Java 21, Spring Boot 4.2.0, Spring MVC, Spring Security, Spring Data JPA/Hibernate, Thymeleaf, MySQL, Maven Wrapper e H2 nos testes. O fluxo é navegador → controller → service transacional → repository JPA → banco → template.
 
-Fluxos disponíveis: navegador → controladores MVC → serviços → repositórios JPA → banco → modelos Thymeleaf. Orçamentos pendentes reservam estoque por 30 minutos e armazenam um snapshot dos dados e preço. Administradores aprovam, iniciam, cancelam e encerram contratos; o ciclo de manutenção também afeta a disponibilidade. Pagamentos são simulados e não coletam dados financeiros reais. O cadastro público cria somente clientes; o painel controla contas e protege o último administrador ativo.
+## Requisitos e execução
 
-## Requisitos
+Requer JDK 21 e MySQL ou MariaDB compatível. Importe `Wattron.sql` apenas em uma instância/banco de instalação novo; o script usa `CREATE DATABASE IF NOT EXISTS` e não apaga dados existentes. Configure `WATTRON_DB_URL`, `WATTRON_DB_USER` e `WATTRON_DB_PASSWORD` no ambiente. Hibernate usa `ddl-auto=validate`.
 
-- JDK 21
-- MySQL 8 compatível com o esquema em `Wattron.sql`
-- Maven Wrapper incluído
-
-Crie o banco e carregue o esquema/dados de demonstração:
-
-```sql
-SOURCE Wattron.sql;
-```
-
-Configure `WATTRON_DB_URL`, `WATTRON_DB_USER` e `WATTRON_DB_PASSWORD` no ambiente. Os valores padrão apontam para um MySQL local e não incluem senha. Não use credenciais reais no repositório. Para executar:
+Windows:
 
 ```powershell
-./mvnw.cmd spring-boot:run
+.\mvnw.cmd clean test
+.\mvnw.cmd clean package
+.\mvnw.cmd spring-boot:run
 ```
 
-A aplicação fica em `http://localhost:8080`. Para criar o primeiro administrador, configure temporariamente `WATTRON_BOOTSTRAP_ADMIN_NAME`, `WATTRON_BOOTSTRAP_ADMIN_EMAIL` e `WATTRON_BOOTSTRAP_ADMIN_PASSWORD` no ambiente antes do primeiro início. A senha precisa ter ao menos 16 caracteres; a aplicação grava somente o hash BCrypt e não cria senha padrão. O bootstrap só cria a conta quando ainda não existe administrador ativo; depois remova os três valores. O arquivo `.env` é ignorado pelo Git.
+Linux/macOS: `./mvnw clean test`, `./mvnw clean package` e `./mvnw spring-boot:run`. A aplicação local fica em `http://localhost:8080`.
 
-## Compilar e testar
+## Administrador inicial e cliente
 
-```powershell
-./mvnw.cmd test
-./mvnw.cmd package
-```
+No primeiro início, configure temporariamente `WATTRON_BOOTSTRAP_ADMIN_NAME`, `WATTRON_BOOTSTRAP_ADMIN_EMAIL` e `WATTRON_BOOTSTRAP_ADMIN_PASSWORD`; use senha forte com ao menos 16 caracteres. A senha é armazenada com BCrypt. Remova as variáveis após o bootstrap. Não há credenciais padrão. Clientes se cadastram em `/cadastro` e entram em `/login`.
 
-Os testes atuais cobrem cálculos, cadastro, validação de endereços, orçamento→contrato→pagamento, cancelamento com estorno, devoluções, manutenção, administração do catálogo e permissões de contas, além de telas públicas e privadas. A integração roda em H2 no modo MySQL; o banco MySQL deve estar disponível para validar o esquema de produção e o dialeto em uso real.
+## Orçamentos e frete
 
-## Validações pendentes
+Retirada presencial não cobra frete. Entrega usa a tarifa de R$ 6,75/km e uma distância estimada informada no pedido; a equipe confirma a cotação. Os valores e preços ficam congelados no orçamento. Pagamentos são apenas demonstrativos.
 
-1. Validar esquema, consultas e fluxos contra MySQL real; os testes automatizados usam H2 em modo MySQL.
-2. Fazer uma verificação manual com leitor de tela e nos navegadores-alvo.
+## Demonstração estática
 
-O relatório de implementação, incluindo funcionalidades entregues e limitações, está em `docs/RELATORIO-IMPLEMENTACAO.md`.
+Abra `docs/index.html` ou configure Vercel para publicar a pasta `docs/`; `vercel.json` encaminha as rotas para a demonstração sem expor a aplicação Java. A demo usa exclusivamente dados fictícios e não requer backend.
 
-As telas PHP continuam recuperáveis e executáveis no ambiente legado para permitir comparação e preservar o trabalho da equipe original.
+## Estrutura
+
+- `src/main/java/com/wattron`: controllers, DTOs, configuração, entidades, repositories e services.
+- `src/main/resources/templates`: páginas Thymeleaf.
+- `src/main/resources/static`: CSS e recursos da aplicação.
+- `src/test`: testes JUnit com H2.
+- `docs`: relatório técnico e demonstração estática.
+- `Wattron.sql`: esquema e amostra para instalação.
+
+## Limitações acadêmicas e histórico
+
+Pagamentos e frete são demonstrativos; a distância de entrega exige confirmação operacional. Os arquivos PHP acadêmicos permanecem no histórico/árvore legada para preservar créditos e comparação histórica, e não são necessários para executar o Spring Boot. A validação automatizada atual usa H2; valide o SQL e o mapeamento contra MySQL/MariaDB isolado antes de uso real.
+
+Projeto acadêmico desenvolvido em equipe; os créditos originais são preservados no histórico Git.

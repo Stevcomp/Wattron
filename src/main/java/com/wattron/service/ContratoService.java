@@ -80,6 +80,15 @@ public class ContratoService {
     }
 
     @Transactional
+    public Contrato solicitarDevolucao(String email, Long contratoId, Long locacaoId) {
+        var contrato = contratos.findByIdAndOrcamento_Cliente_Usuario_EmailIgnoreCase(contratoId, email)
+                .flatMap(c -> contratos.findByIdForUpdate(contratoId))
+                .orElseThrow(() -> new OrcamentoIndisponivelException("Contrato não encontrado."));
+        contrato.solicitarDevolucao(locacaoId);
+        return contrato;
+    }
+
+    @Transactional
     public Contrato cancelar(Long contratoId) {
         var contrato = carregarParaAtualizar(contratoId);
         if (contrato.getStatus() != com.wattron.model.StatusContrato.AGENDADO) {

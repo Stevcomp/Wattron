@@ -82,6 +82,23 @@ class SolicitacaoOrcamentoServiceTest {
         verify(orcamentos, never()).save(any());
     }
 
+    @Test
+    void entregaUsaDistanciaInformadaECalculaTarifaEstimativa() {
+        var form = formulario(LocalDate.now(), LocalDate.now(), 1);
+        form.setEntrega(true);
+        form.setDistanciaKm(new BigDecimal("12.50"));
+        when(clientes.findByUsuario_EmailIgnoreCase("cliente@example.com")).thenReturn(Optional.of(cliente));
+        when(enderecos.findByIdAndCliente_Usuario_EmailIgnoreCase(4L, "cliente@example.com")).thenReturn(Optional.of(endereco));
+        when(equipamentos.findByIdAndAtivoTrueForUpdate(7L)).thenReturn(Optional.of(equipamento));
+        when(equipamentos.calcularDisponibilidade(7L, form.getDataInicio(), form.getDataFim())).thenReturn(1);
+        when(equipamento.getId()).thenReturn(7L);
+        when(equipamento.getValorDiaria()).thenReturn(new BigDecimal("10.00"));
+        when(equipamento.getNome()).thenReturn("Demo"); when(equipamento.getMarca()).thenReturn("M"); when(equipamento.getModelo()).thenReturn("X");
+        when(orcamentos.save(any(Orcamento.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        var saved = service.solicitar("cliente@example.com", form);
+        assertEquals(new BigDecimal("94.38"), saved.getTotal());
+    }
+
     private SolicitacaoOrcamentoForm formulario(LocalDate inicio, LocalDate fim, int quantidade) {
         var form = new SolicitacaoOrcamentoForm();
         form.setEquipamentoId(7L);

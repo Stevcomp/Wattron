@@ -49,6 +49,11 @@ public class Locacao {
     public LocalDate getDataFimPrevista() { return dataFimPrevista; }
     public LocalDate getDataDevolucao() { return dataDevolucao; }
     public StatusLocacao getStatus() { return status; }
+    public void solicitarDevolucao() {
+        if (status != StatusLocacao.EM_ANDAMENTO && status != StatusLocacao.ATRASADA)
+            throw new IllegalStateException("Somente locações em andamento podem solicitar devolução.");
+        status = StatusLocacao.DEVOLUCAO_SOLICITADA;
+    }
 
     void iniciar(LocalDate hoje) {
         if (status != StatusLocacao.AGENDADA) throw new IllegalStateException("Somente locações agendadas podem ser iniciadas.");
@@ -64,7 +69,7 @@ public class Locacao {
     }
 
     void devolver(LocalDate data) {
-        if (status != StatusLocacao.EM_ANDAMENTO && status != StatusLocacao.ATRASADA) {
+        if (status != StatusLocacao.DEVOLUCAO_SOLICITADA) {
             throw new IllegalStateException("Somente uma locação em andamento pode ser devolvida.");
         }
         if (data.isBefore(dataInicio)) throw new IllegalArgumentException("A devolução não pode anteceder o início da locação.");
