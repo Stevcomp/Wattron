@@ -4,13 +4,13 @@ Projeto acadêmico desenvolvido em equipe para apoiar uma empresa de equipamento
 
 ## Estado da migração
 
-A aplicação Java usa Java 21, Spring Boot, Spring MVC, Thymeleaf, Spring Data JPA, Spring Security e MySQL. Inclui cadastro e login, catálogo público, painel do cliente, orçamentos com reserva de estoque, contratos e pagamentos demonstrativos, gestão administrativa de usuários/categorias/equipamentos, manutenção e suporte por chamados. O esquema de referência e dados demonstrativos ficam em `Wattron.sql`; o Hibernate valida o esquema existente em vez de alterá-lo automaticamente.
+A aplicação Java usa Java 25, Spring Boot, Spring MVC, Thymeleaf, Spring Data JPA, Spring Security e MySQL. Inclui cadastro e login, catálogo público, painel do cliente, orçamentos com reserva de estoque, contratos e pagamentos demonstrativos, gestão administrativa de usuários/categorias/equipamentos, manutenção e suporte por chamados. O esquema de referência e dados demonstrativos ficam em `Wattron.sql`; o Hibernate valida o esquema existente em vez de alterá-lo automaticamente.
 
 Fluxos disponíveis: navegador → controladores MVC → serviços → repositórios JPA → banco → modelos Thymeleaf. Orçamentos pendentes reservam estoque por 30 minutos e armazenam um snapshot dos dados e preço. Administradores aprovam, iniciam, cancelam e encerram contratos; o ciclo de manutenção também afeta a disponibilidade. Pagamentos são simulados e não coletam dados financeiros reais. O cadastro público cria somente clientes; o painel controla contas e protege o último administrador ativo.
 
 ## Requisitos
 
-- JDK 21
+- JDK 25
 - MySQL 8 compatível com o esquema em `Wattron.sql`
 - Maven Wrapper incluído
 
