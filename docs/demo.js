@@ -24,7 +24,7 @@
   const initialState = {
     quotes: [
       { id: 'ORC-DEMO-031', equipmentId: 'emp-25', quantity: 1, start: '2026-12-21', end: '2026-12-23', days: 3, delivery: false, distance: 0, total: 1290, status: 'Aguardando análise' },
-      { id: 'ORC-DEMO-028', equipmentId: 'per-80', quantity: 1, start: '2026-12-12', end: '2026-12-13', days: 2, delivery: true, distance: 8, total: 1888, status: 'Aprovado' }
+      { id: 'ORC-DEMO-028', equipmentId: 'per-80', quantity: 1, start: '2026-12-12', end: '2026-12-13', days: 2, delivery: true, distance: 8, total: 1834, status: 'Aprovado' }
     ],
     rentals: [
       { id: 'LOC-DEMO-014', equipmentId: 'exc-200', quantity: 1, start: '2026-12-14', end: '2026-12-20', status: 'Em andamento', returnRequested: false, maintenance: false },
