@@ -61,4 +61,17 @@ public class SolicitacaoOrcamentoService {
         orcamento.adicionarItem(new ItemOrcamento(equipamento, form.getQuantidade(), equipamento.getValorDiaria(), subtotal));
         return orcamentos.save(orcamento);
     }
+
+    @Transactional
+    public Orcamento cancelar(String emailCliente, Long orcamentoId) {
+        var orcamento = orcamentos.findByIdForUpdate(orcamentoId)
+                .filter(o -> o.getCliente().getUsuario().getEmail().equalsIgnoreCase(emailCliente))
+                .orElseThrow(() -> new OrcamentoIndisponivelException("Orcamento nao encontrado."));
+        try {
+            orcamento.cancelar();
+            return orcamento;
+        } catch (IllegalStateException e) {
+            throw new OrcamentoIndisponivelException(e.getMessage());
+        }
+    }
 }

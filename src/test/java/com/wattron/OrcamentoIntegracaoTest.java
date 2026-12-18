@@ -88,6 +88,7 @@ class OrcamentoIntegracaoTest {
     @Autowired private PagamentoRepository pagamentos;
     @Autowired private OrcamentoRepository orcamentos;
     @Autowired private EntityManager entityManager;
+    @Autowired private com.wattron.service.ExpiracaoReservaService expiracaoReservas;
     @Autowired private com.wattron.repository.ManutencaoRepository manutencoes;
     @Autowired private WebApplicationContext webContext;
     private MockMvc mvc;
@@ -458,10 +459,30 @@ class OrcamentoIntegracaoTest {
         form.setDataInicio(LocalDate.now().plusDays(2)); form.setDataFim(LocalDate.now().plusDays(2)); form.setQuantidade(1);
         var quote=solicitacoes.solicitar("cliente@example.com",form);
         assertEquals(1,equipamentos.calcularDisponibilidade(equipamento.getId(),form.getDataInicio(),form.getDataFim()));
-        assertEquals(1,orcamentos.expirarReservas(java.time.LocalDateTime.now().plusDays(1)));
+        entityManager.flush();
+        assertEquals(1,entityManager.createNativeQuery("update orcamentos set reserva_expira_em = :expira where id = :id")
+                .setParameter("expira",java.time.LocalDateTime.now().minusMinutes(1)).setParameter("id",quote.getId()).executeUpdate());
+        entityManager.clear();
+        expiracaoReservas.expirar();
         entityManager.clear();
         assertEquals(com.wattron.model.StatusOrcamento.EXPIRADO,orcamentos.findById(quote.getId()).orElseThrow().getStatus());
         assertEquals(2,equipamentos.calcularDisponibilidade(equipamento.getId(),form.getDataInicio(),form.getDataFim()));
+    }
+
+    @Test
+    void clienteCancelaOrcamentoPendenteELiberaReserva() throws Exception {
+        var form=new SolicitacaoOrcamentoForm(); form.setEquipamentoId(equipamento.getId()); form.setEnderecoId(endereco.getId());
+        form.setDataInicio(LocalDate.now().plusDays(3)); form.setDataFim(LocalDate.now().plusDays(3)); form.setQuantidade(1);
+        var quote=solicitacoes.solicitar("cliente@example.com",form);
+        assertEquals(1,equipamentos.calcularDisponibilidade(equipamento.getId(),form.getDataInicio(),form.getDataFim()));
+        mvc.perform(post("/orcamentos/"+quote.getId()+"/cancelar").with(user("cliente@example.com").roles("CLIENTE")).with(csrf()))
+                .andExpect(status().is3xxRedirection());
+        assertEquals(com.wattron.model.StatusOrcamento.CANCELADO,orcamentos.findById(quote.getId()).orElseThrow().getStatus());
+        assertEquals(2,equipamentos.calcularDisponibilidade(equipamento.getId(),form.getDataInicio(),form.getDataFim()));
+        mvc.perform(post("/orcamentos/"+quote.getId()+"/cancelar").with(user("cliente@example.com").roles("CLIENTE")).with(csrf()))
+                .andExpect(status().isConflict());
+        mvc.perform(post("/orcamentos/"+quote.getId()+"/cancelar").with(user("outro@example.com").roles("CLIENTE")).with(csrf()))
+                .andExpect(status().isNotFound());
     }
 
     @Test

@@ -102,7 +102,12 @@ public class OrcamentoController {
         var orcamento=orcamentos.findByIdAndCliente_Usuario_EmailIgnoreCase(id,auth.getName())
                 .orElseThrow(()->new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND));
         if(orcamento.getStatus()!=com.wattron.model.StatusOrcamento.PENDENTE) throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,"Orçamento não pode mais ser cancelado.");
-        orcamento.cancelar(); return "redirect:/orcamentos/"+id+"?cancelado";
+        try {
+            solicitacoes.cancelar(auth.getName(), orcamento.getId());
+            return "redirect:/orcamentos/"+id+"?cancelado";
+        } catch (OrcamentoIndisponivelException e) {
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,e.getMessage());
+        }
     }
 
     @GetMapping("/orcamentos/novo/{equipamentoId}")
