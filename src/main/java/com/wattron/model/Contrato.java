@@ -69,11 +69,11 @@ public class Contrato {
         status = StatusContrato.ATRASADO;
     }
 
-    public void devolver(Long locacaoId, LocalDate data, LocalDateTime agora) {
+    public void devolver(Long locacaoId, LocalDate data, LocalDateTime agora, String condicao, String observacoes) {
         if (status != StatusContrato.EM_ANDAMENTO && status != StatusContrato.ATRASADO) {
             throw new IllegalStateException("O contrato não está em andamento.");
         }
-        obterLocacao(locacaoId).devolver(data);
+        obterLocacao(locacaoId).devolver(data, condicao, observacoes);
         if (locacoes.stream().allMatch(locacao -> locacao.getStatus() == com.wattron.model.StatusLocacao.ENCERRADA)) {
             status = StatusContrato.ENCERRADO;
             encerradoEm = agora;

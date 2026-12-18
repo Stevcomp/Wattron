@@ -23,6 +23,12 @@ public class AdminManutencaoService {
         return manutencoes.findAllByOrderByInicioDescIdDesc();
     }
 
+    @Transactional(readOnly=true)
+    public java.util.List<Manutencao> listarPorEquipamento(Long equipamentoId){
+        if(!equipamentos.existsById(equipamentoId)) throw new IllegalArgumentException("Equipamento não encontrado.");
+        return manutencoes.findAllByEquipamento_IdOrderByInicioDescIdDesc(equipamentoId);
+    }
+
     @Transactional
     public Manutencao agendar(ManutencaoForm form) {
         if (form.getEquipamentoId() == null || form.getQuantidade() == null || form.getQuantidade() < 1

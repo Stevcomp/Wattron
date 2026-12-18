@@ -25,8 +25,10 @@ public class AdminManutencaoController {
     }
 
     @GetMapping("/admin/manutencoes")
-    public String listar(Model model) {
-        model.addAttribute("manutencoes", manutencoes.listar());
+    public String listar(@org.springframework.web.bind.annotation.RequestParam(required=false) Long equipamentoId, Model model) {
+        model.addAttribute("manutencoes", equipamentoId==null?manutencoes.listar():manutencoes.listarPorEquipamento(equipamentoId));
+        model.addAttribute("equipamentos",equipamentos.findAllByOrderByNomeAsc());
+        model.addAttribute("equipamentoSelecionado",equipamentoId);
         return "admin/manutencoes";
     }
 

@@ -26,4 +26,5 @@ public interface ContratoRepository extends JpaRepository<Contrato, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select c from Contrato c where c.id = :id")
     Optional<Contrato> findByIdForUpdate(@Param("id") Long id);
+    long countByStatusIn(java.util.Collection<com.wattron.model.StatusContrato> status);
 }

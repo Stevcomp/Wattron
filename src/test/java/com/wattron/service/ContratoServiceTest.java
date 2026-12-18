@@ -29,12 +29,13 @@ class ContratoServiceTest {
     @Mock private OrcamentoRepository orcamentos;
     @Mock private ContratoRepository contratos;
     @Mock private PagamentoRepository pagamentos;
+    @Mock private com.wattron.repository.ManutencaoRepository manutencoes;
     @Mock private Orcamento orcamento;
     @Mock private ItemOrcamento item;
     private ContratoService service;
 
     @BeforeEach
-    void preparar() { service = new ContratoService(orcamentos, contratos, pagamentos); }
+    void preparar() { service = new ContratoService(orcamentos, contratos, pagamentos, manutencoes); }
 
     @Test
     void aprovaOrcamentoReservadoEGravaLocacao() {

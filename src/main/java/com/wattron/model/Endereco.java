@@ -60,4 +60,7 @@ public class Endereco {
     public String getBairro() { return bairro; }
     public String getCidade() { return cidade; }
     public String getEstado() { return estado; }
+    public void atualizar(String apelido,String cep,String logradouro,String numero,String complemento,String bairro,String cidade,String estado){
+        this.apelido=apelido;this.cep=cep;this.logradouro=logradouro;this.numero=numero;this.complemento=complemento;this.bairro=bairro;this.cidade=cidade;this.estado=estado;
+    }
 }

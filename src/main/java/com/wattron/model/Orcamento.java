@@ -94,6 +94,16 @@ public class Orcamento {
         reservaExpiraEm = null;
     }
 
+    public void cancelar() {
+        if (status != StatusOrcamento.PENDENTE) throw new IllegalStateException("Somente orçamentos pendentes podem ser cancelados.");
+        status=StatusOrcamento.CANCELADO; reservaExpiraEm=null;
+    }
+    public void expirar(LocalDateTime agora) {
+        if(status==StatusOrcamento.PENDENTE && reservaExpiraEm!=null && !reservaExpiraEm.isAfter(agora)) {
+            status=StatusOrcamento.EXPIRADO; reservaExpiraEm=null;
+        }
+    }
+
     public Long getId() { return id; }
     public String getNumero() { return numero; }
     public Cliente getCliente() { return cliente; }

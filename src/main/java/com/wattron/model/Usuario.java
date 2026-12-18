@@ -52,4 +52,6 @@ public class Usuario {
     public void definirAtivo(boolean ativo) { this.ativo = ativo; }
 
     public void alterarPerfil(Perfil perfil) { this.perfil = perfil; }
+    public void atualizarDados(String nome, String email) { this.nome = nome; this.email = email; }
+    public void alterarSenha(String senhaHash) { this.senhaHash = senhaHash; }
 }

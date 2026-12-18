@@ -27,9 +27,27 @@ public class AdminContratoController {
     }
 
     @GetMapping("/admin/contratos")
-    public String listar(Model model) {
-        model.addAttribute("contratos", contratos.findAllByOrderByIdDesc());
+    public String listar(@org.springframework.web.bind.annotation.RequestParam(required = false) String status,
+                         @org.springframework.web.bind.annotation.RequestParam(required = false) String statusLocacao,
+                         Model model) {
+        var lista = contratos.findAllByOrderByIdDesc().stream()
+                .filter(c -> status == null || status.isBlank() || c.getStatus().name().equalsIgnoreCase(status))
+                .filter(c -> statusLocacao == null || statusLocacao.isBlank() || c.getLocacoes().stream()
+                        .anyMatch(l -> l.getStatus().name().equalsIgnoreCase(statusLocacao)))
+                .toList();
+        model.addAttribute("contratos", lista);
+        model.addAttribute("status", status);
+        model.addAttribute("statusLocacao", statusLocacao);
+        model.addAttribute("statusContratos", com.wattron.model.StatusContrato.values());
+        model.addAttribute("statusLocacoes", com.wattron.model.StatusLocacao.values());
         return "admin/contratos";
+    }
+
+    @GetMapping("/admin/devolucoes")
+    public String devolucoes(Model model) {
+        model.addAttribute("contratos", contratos.findAllByOrderByIdDesc().stream()
+                .filter(c -> c.getLocacoes().stream().anyMatch(l -> l.getStatus()==com.wattron.model.StatusLocacao.DEVOLUCAO_SOLICITADA)).toList());
+        return "admin/devolucoes";
     }
 
     @GetMapping("/admin/contratos/{id}")
@@ -55,7 +73,23 @@ public class AdminContratoController {
 
     @PostMapping("/admin/contratos/{id}/locacoes/{locacaoId}/devolucao")
     public String devolver(@PathVariable Long id, @PathVariable Long locacaoId, RedirectAttributes redirect) {
-        return executar(id, redirect, "Devolução confirmada.", () -> service.devolver(id, locacaoId));
+        return executar(id, redirect, "Devolução confirmada.", () -> service.devolver(id, locacaoId,
+                java.time.LocalDate.now(), "APTA", null, false));
+    }
+
+    @PostMapping("/admin/contratos/{id}/locacoes/{locacaoId}/confirmar-devolucao")
+    public String confirmarDevolucao(@PathVariable Long id,@PathVariable Long locacaoId,
+            @org.springframework.web.bind.annotation.RequestParam String condicao,
+            @org.springframework.web.bind.annotation.RequestParam(required=false) String observacoes,
+            @org.springframework.web.bind.annotation.RequestParam(defaultValue="false") boolean manutencao,
+            @org.springframework.web.bind.annotation.RequestParam(required=false) java.time.LocalDate dataDevolucao,
+            RedirectAttributes redirect){
+        if (!java.util.Set.of("APTA","DANIFICADA").contains(condicao)) {
+            redirect.addFlashAttribute("erro","Selecione uma condição válida para o equipamento.");
+            return "redirect:/admin/contratos/"+id;
+        }
+        return executar(id,redirect,"Devolução confirmada.",()->service.devolver(id,locacaoId,
+                dataDevolucao==null?java.time.LocalDate.now():dataDevolucao,condicao,observacoes,manutencao));
     }
 
     private String executar(Long id, RedirectAttributes redirect, String sucesso, AcaoContrato acao) {

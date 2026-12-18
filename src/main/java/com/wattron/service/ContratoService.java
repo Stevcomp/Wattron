@@ -5,6 +5,8 @@ import com.wattron.model.Locacao;
 import com.wattron.repository.ContratoRepository;
 import com.wattron.repository.OrcamentoRepository;
 import com.wattron.repository.PagamentoRepository;
+import com.wattron.repository.ManutencaoRepository;
+import com.wattron.model.Manutencao;
 import com.wattron.model.StatusPagamento;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -17,11 +19,13 @@ public class ContratoService {
     private final OrcamentoRepository orcamentos;
     private final ContratoRepository contratos;
     private final PagamentoRepository pagamentos;
+    private final ManutencaoRepository manutencoes;
 
-    public ContratoService(OrcamentoRepository orcamentos, ContratoRepository contratos, PagamentoRepository pagamentos) {
+    public ContratoService(OrcamentoRepository orcamentos, ContratoRepository contratos, PagamentoRepository pagamentos, ManutencaoRepository manutencoes) {
         this.orcamentos = orcamentos;
         this.contratos = contratos;
         this.pagamentos = pagamentos;
+        this.manutencoes = manutencoes;
     }
 
     @Transactional
@@ -70,9 +74,25 @@ public class ContratoService {
 
     @Transactional
     public Contrato devolver(Long contratoId, Long locacaoId) {
+        return devolver(contratoId,locacaoId,LocalDate.now(),"APTA",null,false);
+    }
+
+    @Transactional
+    public Contrato devolver(Long contratoId, Long locacaoId, LocalDate data, String condicao, String observacoes, boolean encaminharManutencao) {
+        if (data == null || data.isAfter(LocalDate.now())) throw new OrcamentoIndisponivelException("A data efetiva não pode estar no futuro.");
+        if (condicao == null || !java.util.Set.of("APTA", "DANIFICADA").contains(condicao)) throw new OrcamentoIndisponivelException("Condição inválida.");
+        if (observacoes != null && observacoes.length() > 2000) throw new OrcamentoIndisponivelException("As observações excedem 2.000 caracteres.");
+        encaminharManutencao = encaminharManutencao || "DANIFICADA".equals(condicao);
         var contrato = carregarParaAtualizar(contratoId);
         try {
-            contrato.devolver(locacaoId, LocalDate.now(), LocalDateTime.now());
+            var locacao=contrato.getLocacoes().stream().filter(l->l.getId().equals(locacaoId)).findFirst()
+                    .orElseThrow(()->new IllegalArgumentException("Locação não encontrada neste contrato."));
+            contrato.devolver(locacaoId, data, LocalDateTime.now(), condicao, observacoes);
+            if(encaminharManutencao){
+                var manutencao=new Manutencao(locacao.getItemOrcamento().getEquipamento(),locacao.getItemOrcamento().getQuantidade(),
+                        "Inspeção após devolução",observacoes,data,data.plusDays(30));
+                manutencao.iniciar(data); manutencoes.save(manutencao);
+            }
             return contrato;
         } catch (IllegalArgumentException | IllegalStateException e) {
             throw new OrcamentoIndisponivelException(e.getMessage());
@@ -84,7 +104,11 @@ public class ContratoService {
         var contrato = contratos.findByIdAndOrcamento_Cliente_Usuario_EmailIgnoreCase(contratoId, email)
                 .flatMap(c -> contratos.findByIdForUpdate(contratoId))
                 .orElseThrow(() -> new OrcamentoIndisponivelException("Contrato não encontrado."));
-        contrato.solicitarDevolucao(locacaoId);
+        try {
+            contrato.solicitarDevolucao(locacaoId);
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            throw new OrcamentoIndisponivelException(e.getMessage());
+        }
         return contrato;
     }
 

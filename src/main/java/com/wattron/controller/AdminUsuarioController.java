@@ -20,10 +20,18 @@ public class AdminUsuarioController {
     }
 
     @GetMapping("/admin/usuarios")
-    public String listar(Authentication autenticacao, Model model) {
-        model.addAttribute("usuarios", usuarios.listar());
+    public String listar(@RequestParam(required = false) String busca,
+                         @RequestParam(required = false) Boolean ativo,
+                         Authentication autenticacao, Model model) {
+        var termo = busca == null ? "" : busca.trim().toLowerCase(java.util.Locale.ROOT);
+        model.addAttribute("usuarios", usuarios.listar().stream()
+                .filter(u -> termo.isEmpty() || (u.getNome() + " " + u.getEmail()).toLowerCase(java.util.Locale.ROOT).contains(termo))
+                .filter(u -> ativo == null || u.isAtivo() == ativo)
+                .toList());
         model.addAttribute("perfis", Perfil.values());
         model.addAttribute("emailAtual", autenticacao.getName());
+        model.addAttribute("busca", busca);
+        model.addAttribute("ativo", ativo);
         return "admin/usuarios";
     }
 

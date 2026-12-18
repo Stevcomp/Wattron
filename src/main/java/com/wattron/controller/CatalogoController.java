@@ -32,7 +32,12 @@ public class CatalogoController {
 
     @GetMapping("/catalogo")
     public String catalogo(@RequestParam(required = false) String categoria,
-                           @RequestParam(required = false) String busca, Model model) {
+                           @RequestParam(required = false) String busca,
+                           @RequestParam(required = false) String ordenar,
+                           @RequestParam(required = false) String disponibilidade,
+                           @RequestParam(required = false) java.time.LocalDate inicio,
+                           @RequestParam(required = false) java.time.LocalDate fim,
+                           @RequestParam(defaultValue = "0") int pagina, Model model) {
         var lista = categoria == null || categoria.isBlank()
                 ? equipamentos.findAllByAtivoTrueAndCategoria_AtivaTrueOrderByNomeAsc()
                 : equipamentos.findAllByAtivoTrueAndCategoria_AtivaTrueAndCategoria_SlugOrderByNomeAsc(categoria);
@@ -41,10 +46,23 @@ public class CatalogoController {
             lista = lista.stream().filter(e -> (e.getNome() + " " + e.getMarca() + " " + e.getModelo())
                     .toLowerCase(java.util.Locale.ROOT).contains(termo)).toList();
         }
+        if ("nome_desc".equals(ordenar)) lista=lista.stream().sorted(java.util.Comparator.comparing(com.wattron.model.Equipamento::getNome).reversed()).toList();
+        else if ("preco_asc".equals(ordenar)) lista=lista.stream().sorted(java.util.Comparator.comparing(com.wattron.model.Equipamento::getValorDiaria)).toList();
+        else if ("preco_desc".equals(ordenar)) lista=lista.stream().sorted(java.util.Comparator.comparing(com.wattron.model.Equipamento::getValorDiaria).reversed()).toList();
+        if (inicio!=null && fim!=null && !fim.isBefore(inicio)) {
+            var comDisponibilidade=lista.stream().filter(e->equipamentos.calcularDisponibilidade(e.getId(),inicio,fim)>0).toList();
+            if ("disponivel".equals(disponibilidade)) lista=comDisponibilidade;
+            else if ("indisponivel".equals(disponibilidade)) { var disponiveis=comDisponibilidade.stream().map(com.wattron.model.Equipamento::getId).collect(java.util.stream.Collectors.toSet()); lista=lista.stream().filter(e->!disponiveis.contains(e.getId())).toList(); }
+        }
+        int totalPaginas=Math.max(1,(lista.size()+8)/9); int paginaAtual=Math.max(0,Math.min(pagina,totalPaginas-1));
+        model.addAttribute("totalPaginas",totalPaginas); model.addAttribute("pagina",paginaAtual);
+        model.addAttribute("equipamentos",lista.stream().skip((long)paginaAtual*9).limit(9).toList());
         model.addAttribute("equipamentos", lista);
         model.addAttribute("categorias", categorias.findAllByAtivaTrueOrderByNomeAsc());
         model.addAttribute("categoriaSelecionada", categoria == null ? "" : categoria);
         model.addAttribute("busca", busca == null ? "" : busca);
+        model.addAttribute("ordenacao", ordenar==null?"":ordenar); model.addAttribute("disponibilidade",disponibilidade==null?"":disponibilidade);
+        model.addAttribute("inicio",inicio); model.addAttribute("fim",fim);
         return "public/catalogo";
     }
 

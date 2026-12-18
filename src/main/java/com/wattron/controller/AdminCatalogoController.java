@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 public class AdminCatalogoController {
@@ -21,8 +22,20 @@ public class AdminCatalogoController {
     }
 
     @GetMapping("/admin/catalogo")
-    public String listar(Model model) {
-        prepararLista(model);
+    public String listar(@RequestParam(required = false) String busca,
+                         @RequestParam(required = false) Long categoriaId,
+                         @RequestParam(required = false) Boolean ativo,
+                         Model model) {
+        var termo = busca == null ? "" : busca.trim().toLowerCase(java.util.Locale.ROOT);
+        model.addAttribute("categorias", catalogo.listarCategorias());
+        model.addAttribute("equipamentos", catalogo.listarEquipamentos().stream()
+                .filter(e -> termo.isEmpty() || (e.getNome() + " " + e.getMarca() + " " + e.getModelo()).toLowerCase(java.util.Locale.ROOT).contains(termo))
+                .filter(e -> categoriaId == null || e.getCategoria().getId().equals(categoriaId))
+                .filter(e -> ativo == null || e.isAtivo() == ativo)
+                .toList());
+        model.addAttribute("busca", busca);
+        model.addAttribute("categoriaId", categoriaId);
+        model.addAttribute("ativo", ativo);
         return "admin/catalogo";
     }
 
@@ -137,8 +150,4 @@ public class AdminCatalogoController {
         return "redirect:/admin/catalogo?statusAlterado";
     }
 
-    private void prepararLista(Model model) {
-        model.addAttribute("categorias", catalogo.listarCategorias());
-        model.addAttribute("equipamentos", catalogo.listarEquipamentos());
-    }
 }
