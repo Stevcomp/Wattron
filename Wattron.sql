@@ -87,7 +87,7 @@ CREATE TABLE orcamentos (
     data_fim DATE NOT NULL,
     dias_cobrados INT NOT NULL,
     distancia_km DECIMAL(10,2) NOT NULL DEFAULT 0,
-    tarifa_frete_km DECIMAL(10,2) NOT NULL DEFAULT 6.75,
+    tarifa_frete_km DECIMAL(12,2) NOT NULL DEFAULT 6.75,
     valor_frete DECIMAL(12,2) NOT NULL DEFAULT 0,
     subtotal DECIMAL(12,2) NOT NULL DEFAULT 0,
     total DECIMAL(12,2) NOT NULL DEFAULT 0,
