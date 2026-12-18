@@ -37,10 +37,11 @@ A aplicação fica em `http://localhost:8080`. Para criar o primeiro administrad
 
 Os testes atuais cobrem cálculos, cadastro, validação de endereços, orçamento→contrato→pagamento, cancelamento com estorno, devoluções, manutenção, administração do catálogo e permissões de contas, além de telas públicas e privadas. A integração roda em H2 no modo MySQL; o banco MySQL deve estar disponível para validar o esquema de produção e o dialeto em uso real.
 
-## Próximas frentes
+## Validações pendentes
 
-1. Revisar acessibilidade, fluxos no celular e texto de interface em todas as áreas.
-2. Validar esquema e consultas contra MySQL real e documentar a implantação.
-3. Preparar relatório final de integração e demonstração do portfólio.
+1. Validar esquema, consultas e fluxos contra MySQL real; os testes automatizados usam H2 em modo MySQL.
+2. Fazer uma verificação manual com leitor de tela e nos navegadores-alvo.
 
-As telas PHP continuam recuperáveis e executáveis no ambiente legado; a migração é incremental para permitir comparação e preservar o trabalho da equipe original.
+O relatório de implementação, incluindo funcionalidades entregues e limitações, está em `docs/RELATORIO-IMPLEMENTACAO.md`.
+
+As telas PHP continuam recuperáveis e executáveis no ambiente legado para permitir comparação e preservar o trabalho da equipe original.
