@@ -14,13 +14,25 @@ public interface EquipamentoRepository extends JpaRepository<Equipamento, Long> 
     java.util.List<Equipamento> findAllByAtivoTrueOrderByNomeAsc();
 
     @EntityGraph(attributePaths = "categoria")
+    java.util.List<Equipamento> findAllByAtivoTrueAndCategoria_AtivaTrueOrderByNomeAsc();
+
+    @EntityGraph(attributePaths = "categoria")
     java.util.List<Equipamento> findAllByAtivoTrueAndCategoriaSlugOrderByNomeAsc(String categoriaSlug);
+
+    @EntityGraph(attributePaths = "categoria")
+    java.util.List<Equipamento> findAllByAtivoTrueAndCategoria_AtivaTrueAndCategoria_SlugOrderByNomeAsc(String categoriaSlug);
+
+    @EntityGraph(attributePaths = "categoria")
+    java.util.List<Equipamento> findAllByOrderByNomeAsc();
 
     @EntityGraph(attributePaths = "categoria")
     java.util.Optional<Equipamento> findByIdAndAtivoTrue(Long id);
 
+    @EntityGraph(attributePaths = "categoria")
+    java.util.Optional<Equipamento> findByIdAndAtivoTrueAndCategoria_AtivaTrue(Long id);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("select e from Equipamento e where e.id = :id and e.ativo = true")
+    @Query("select e from Equipamento e join fetch e.categoria c where e.id = :id and e.ativo = true and c.ativa = true")
     java.util.Optional<Equipamento> findByIdAndAtivoTrueForUpdate(@Param("id") Long id);
 
     @Query(value = """

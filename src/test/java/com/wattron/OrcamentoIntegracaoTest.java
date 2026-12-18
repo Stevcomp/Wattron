@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.wattron.dto.SolicitacaoOrcamentoForm;
 import com.wattron.dto.ChamadoForm;
+import com.wattron.dto.CategoriaForm;
+import com.wattron.dto.EquipamentoForm;
 import com.wattron.model.Categoria;
 import com.wattron.model.Cliente;
 import com.wattron.model.Endereco;
@@ -22,6 +24,7 @@ import com.wattron.service.SolicitacaoOrcamentoService;
 import com.wattron.service.ContratoService;
 import com.wattron.service.PagamentoSimuladoService;
 import com.wattron.service.ChamadoService;
+import com.wattron.service.AdminCatalogoService;
 import com.wattron.repository.ChamadoRepository;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -37,6 +40,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -62,6 +67,7 @@ class OrcamentoIntegracaoTest {
     @Autowired private ContratoService contratoService;
     @Autowired private PagamentoSimuladoService pagamentoService;
     @Autowired private ChamadoService chamadoService;
+    @Autowired private AdminCatalogoService adminCatalogo;
     @Autowired private ChamadoRepository chamados;
     @Autowired private WebApplicationContext webContext;
     private MockMvc mvc;
@@ -175,5 +181,56 @@ class OrcamentoIntegracaoTest {
         mvc.perform(get("/admin/chamados").with(user("admin@example.com").roles("ADMINISTRADOR")))
                 .andExpect(status().isOk())
                 .andExpect(view().name("admin/chamados"));
+    }
+
+    @Test
+    void gestaoDoCatalogoValidaFormulariosESoftDeleteCategorias() throws Exception {
+        mvc.perform(get("/admin/catalogo").with(user("admin@example.com").roles("ADMINISTRADOR")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin/catalogo"))
+                .andExpect(content().string(containsString("Escavadeira")));
+        mvc.perform(get("/admin/categorias/nova").with(user("admin@example.com").roles("ADMINISTRADOR")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin/categoria-formulario"));
+        mvc.perform(get("/admin/equipamentos/novo").with(user("admin@example.com").roles("ADMINISTRADOR")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin/equipamento-formulario"));
+
+        var categoriaForm = new CategoriaForm();
+        categoriaForm.setNome("Medição Industrial");
+        categoriaForm.setDescricao("Instrumentos de demonstração");
+        var categoria = adminCatalogo.salvarCategoria(null, categoriaForm);
+        assertEquals("medicao-industrial", categoria.getSlug());
+
+        var equipamentoForm = new EquipamentoForm();
+        equipamentoForm.setCategoriaId(categoria.getId());
+        equipamentoForm.setNome("Medidor Demo");
+        equipamentoForm.setMarca("Wattron");
+        equipamentoForm.setModelo("MD-1");
+        equipamentoForm.setDescricao("Equipamento de teste");
+        equipamentoForm.setImagemUrl("/images/medidor.jpg");
+        equipamentoForm.setValorDiaria(new BigDecimal("45.50"));
+        equipamentoForm.setQuantidadeTotal(3);
+        var cadastrado = adminCatalogo.salvarEquipamento(null, equipamentoForm);
+        assertEquals("/images/medidor.jpg", cadastrado.getImagemUrl());
+
+        adminCatalogo.alterarStatusCategoria(categoria.getId());
+        assertEquals(1, equipamentos.findAllByAtivoTrueAndCategoria_AtivaTrueOrderByNomeAsc().size());
+        adminCatalogo.alterarStatusCategoria(categoria.getId());
+        assertEquals(2, equipamentos.findAllByAtivoTrueAndCategoria_AtivaTrueOrderByNomeAsc().size());
+
+        adminCatalogo.alterarStatusEquipamento(cadastrado.getId());
+        assertEquals(1, equipamentos.findAllByAtivoTrueAndCategoria_AtivaTrueOrderByNomeAsc().size());
+    }
+
+    @Test
+    void administradorPodeCriarCategoriaPelaTelaEClienteNaoPodeAcessarGestao() throws Exception {
+        mvc.perform(get("/admin/catalogo").with(user("cliente@example.com").roles("CLIENTE")))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/admin/categorias").with(user("admin@example.com").roles("ADMINISTRADOR")).with(csrf())
+                        .param("nome", "Soldagem")
+                        .param("descricao", "Equipamentos de solda"))
+                .andExpect(status().is3xxRedirection());
+        assertEquals("soldagem", categorias.findBySlugAndAtivaTrue("soldagem").orElseThrow().getSlug());
     }
 }

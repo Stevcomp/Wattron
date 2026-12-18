@@ -61,4 +61,22 @@ public class Equipamento {
     public int getQuantidadeTotal() { return quantidadeTotal; }
     public boolean isAtivo() { return ativo; }
     public long getVersao() { return versao; }
+
+    public void definirImagemUrl(String imagemUrl) { this.imagemUrl = imagemUrl; }
+
+    public void atualizar(Categoria categoria, String nome, String marca, String modelo,
+                          String descricao, String imagemUrl, BigDecimal valorDiaria, int quantidadeTotal) {
+        this.categoria = categoria;
+        this.nome = nome;
+        this.marca = marca;
+        this.modelo = modelo;
+        this.descricao = descricao;
+        this.imagemUrl = imagemUrl;
+        this.valorDiaria = valorDiaria;
+        this.quantidadeTotal = quantidadeTotal;
+    }
+
+    public void definirAtivo(boolean ativo) {
+        this.ativo = ativo;
+    }
 }

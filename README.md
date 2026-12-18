@@ -39,7 +39,7 @@ Os testes atuais cobrem cálculos, cadastro, validação de endereços, fluxo JP
 
 ## Próximas frentes
 
-1. Concluir a área administrativa de usuários, categorias e equipamentos.
+1. Concluir a administração de usuários e controles de acesso.
 2. Completar ações de contrato, cancelamento e ciclo de manutenção.
 3. Validar esquema e consultas contra MySQL e ampliar testes de segurança web.
 

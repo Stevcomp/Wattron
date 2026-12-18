@@ -21,15 +21,15 @@ public class CatalogoController {
 
     @GetMapping("/")
     public String inicio(Model model) {
-        model.addAttribute("destaques", equipamentos.findAllByAtivoTrueOrderByNomeAsc().stream().limit(3).toList());
+        model.addAttribute("destaques", equipamentos.findAllByAtivoTrueAndCategoria_AtivaTrueOrderByNomeAsc().stream().limit(3).toList());
         return "public/home";
     }
 
     @GetMapping("/catalogo")
     public String catalogo(@RequestParam(required = false) String categoria, Model model) {
         var lista = categoria == null || categoria.isBlank()
-                ? equipamentos.findAllByAtivoTrueOrderByNomeAsc()
-                : equipamentos.findAllByAtivoTrueAndCategoriaSlugOrderByNomeAsc(categoria);
+                ? equipamentos.findAllByAtivoTrueAndCategoria_AtivaTrueOrderByNomeAsc()
+                : equipamentos.findAllByAtivoTrueAndCategoria_AtivaTrueAndCategoria_SlugOrderByNomeAsc(categoria);
         model.addAttribute("equipamentos", lista);
         model.addAttribute("categorias", categorias.findAllByAtivaTrueOrderByNomeAsc());
         model.addAttribute("categoriaSelecionada", categoria == null ? "" : categoria);
@@ -38,7 +38,7 @@ public class CatalogoController {
 
     @GetMapping("/catalogo/{id}")
     public String detalhes(@PathVariable Long id, Model model) {
-        var equipamento = equipamentos.findByIdAndAtivoTrue(id).orElse(null);
+        var equipamento = equipamentos.findByIdAndAtivoTrueAndCategoria_AtivaTrue(id).orElse(null);
         if (equipamento == null) throw new org.springframework.web.server.ResponseStatusException(HttpStatus.NOT_FOUND);
         model.addAttribute("equipamento", equipamento);
         return "public/equipamento";

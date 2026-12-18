@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Gestão do catálogo | Wattron</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body>
+<header class="site-header"><a class="brand" th:href="@{/}">WATTRON<span>ADMIN</span></a><nav class="admin-nav" aria-label="Navegação administrativa"><a th:href="@{/admin/orcamentos}">Orçamentos</a><a th:href="@{/admin/chamados}">Suporte</a><a th:href="@{/admin/catalogo}" aria-current="page">Catálogo</a><form method="post" th:action="@{/logout}"><button class="nav-button" type="submit">Sair</button></form></nav></header>
+<main class="section">
+<p class="eyebrow">PAINEL ADMINISTRATIVO</p><h1>Catálogo</h1><p class="admin-intro">Organize as categorias e os equipamentos apresentados aos clientes. Desativar preserva o histórico de orçamentos e contratos.</p>
+<div class="notice" role="status" th:if="${param.categoriaSalva}">Categoria salva.</div><div class="notice" role="status" th:if="${param.equipamentoSalvo}">Equipamento salvo.</div><div class="notice" role="status" th:if="${param.statusAlterado}">Status atualizado.</div>
+<div class="admin-tools"><a class="button" th:href="@{/admin/equipamentos/novo}">Adicionar equipamento</a><a class="button button-light" th:href="@{/admin/categorias/nova}">Adicionar categoria</a></div>
+<section class="management-section" aria-labelledby="equipment-heading"><h2 id="equipment-heading">Equipamentos</h2>
+<div class="empty" th:if="${#lists.isEmpty(equipamentos)}"><p>Nenhum equipamento cadastrado.</p></div>
+<div class="management-table-wrap" th:if="${!#lists.isEmpty(equipamentos)}"><table class="management-table"><thead><tr><th>Equipamento</th><th>Categoria</th><th>Diária</th><th>Estoque</th><th>Status</th><th>Ações</th></tr></thead><tbody>
+<tr th:each="equipamento : ${equipamentos}"><td><strong th:text="|${equipamento.nome}|">Nome</strong><br><span class="muted" th:text="|${equipamento.marca} · ${equipamento.modelo}|">Marca · modelo</span></td><td th:text="${equipamento.categoria.nome}">Categoria</td><td th:text="|R$ ${#numbers.formatDecimal(equipamento.valorDiaria, 1, 'POINT', 2, 'COMMA')}|">R$ 0,00</td><td th:text="${equipamento.quantidadeTotal}">0</td><td><span class="status-tag" th:classappend="${!equipamento.ativo} ? ' status-tag-off'" th:text="${equipamento.ativo} ? 'Ativo' : 'Inativo'">Ativo</span></td><td><div class="table-actions"><a class="button-outline" th:href="@{/admin/equipamentos/{id}/editar(id=${equipamento.id})}">Editar</a><form method="post" th:action="@{/admin/equipamentos/{id}/status(id=${equipamento.id})}"><button class="button-outline" type="submit" th:text="${equipamento.ativo} ? 'Desativar' : 'Ativar'">Status</button></form></div></td></tr>
+</tbody></table></div></section>
+<section class="management-section" aria-labelledby="category-heading"><h2 id="category-heading">Categorias</h2>
+<div class="empty" th:if="${#lists.isEmpty(categorias)}"><p>Nenhuma categoria cadastrada.</p></div>
+<div class="management-table-wrap" th:if="${!#lists.isEmpty(categorias)}"><table class="management-table"><thead><tr><th>Nome</th><th>Slug público</th><th>Status</th><th>Ações</th></tr></thead><tbody>
+<tr th:each="categoria : ${categorias}"><td><strong th:text="${categoria.nome}">Nome</strong></td><td th:text="${categoria.slug}">slug</td><td><span class="status-tag" th:classappend="${!categoria.ativa} ? ' status-tag-off'" th:text="${categoria.ativa} ? 'Ativa' : 'Inativa'">Ativa</span></td><td><div class="table-actions"><a class="button-outline" th:href="@{/admin/categorias/{id}/editar(id=${categoria.id})}">Editar</a><form method="post" th:action="@{/admin/categorias/{id}/status(id=${categoria.id})}"><button class="button-outline" type="submit" th:text="${categoria.ativa} ? 'Desativar' : 'Ativar'">Status</button></form></div></td></tr>
+</tbody></table></div></section>
+</main></body></html>

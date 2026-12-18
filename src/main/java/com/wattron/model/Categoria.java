@@ -32,4 +32,14 @@ public class Categoria {
     public String getSlug() { return slug; }
     public String getDescricao() { return descricao; }
     public boolean isAtiva() { return ativa; }
+
+    public void atualizar(String nome, String slug, String descricao) {
+        this.nome = nome;
+        this.slug = slug;
+        this.descricao = descricao;
+    }
+
+    public void definirAtiva(boolean ativa) {
+        this.ativa = ativa;
+    }
 }
