@@ -31,6 +31,8 @@ import com.wattron.service.PagamentoSimuladoService;
 import com.wattron.service.ChamadoService;
 import com.wattron.service.AdminCatalogoService;
 import com.wattron.service.AdminManutencaoService;
+import com.wattron.service.AdminUsuarioService;
+import com.wattron.service.UsuarioDetailsService;
 import com.wattron.repository.ChamadoRepository;
 import com.wattron.repository.ContratoRepository;
 import com.wattron.repository.PagamentoRepository;
@@ -77,6 +79,8 @@ class OrcamentoIntegracaoTest {
     @Autowired private ChamadoService chamadoService;
     @Autowired private AdminCatalogoService adminCatalogo;
     @Autowired private AdminManutencaoService adminManutencao;
+    @Autowired private AdminUsuarioService adminUsuarios;
+    @Autowired private UsuarioDetailsService usuarioDetails;
     @Autowired private ChamadoRepository chamados;
     @Autowired private ContratoRepository contratos;
     @Autowired private PagamentoRepository pagamentos;
@@ -333,5 +337,41 @@ class OrcamentoIntegracaoTest {
         assertEquals(StatusLocacao.CANCELADA, cancelado.getLocacoes().getFirst().getStatus());
         assertEquals(StatusPagamento.ESTORNADO, pagamentos.findFirstByContrato_IdOrderByIdDesc(contrato.getId()).orElseThrow().getStatus());
         assertEquals(2, equipamentos.calcularDisponibilidade(equipamento.getId(), form.getDataInicio(), form.getDataFim()));
+    }
+
+    @Test
+    void painelAdminGerenciaPerfisESuspensaoSemBloquearUltimoAdministrador() throws Exception {
+        var admin = usuarios.save(new Usuario("Admin Principal", "admin@example.com", "hash", Perfil.ADMINISTRADOR));
+        var outroAdmin = usuarios.save(new Usuario("Admin Secundário", "segundo-admin@example.com", "hash", Perfil.ADMINISTRADOR));
+
+        mvc.perform(get("/").with(user("admin@example.com").roles("ADMINISTRADOR")))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl("/admin"));
+        mvc.perform(get("/admin").with(user("admin@example.com").roles("ADMINISTRADOR")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin/inicio"));
+        mvc.perform(get("/admin/usuarios").with(user("admin@example.com").roles("ADMINISTRADOR")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin/usuarios"))
+                .andExpect(content().string(containsString("segundo-admin@example.com")));
+        mvc.perform(get("/admin/usuarios").with(user("cliente@example.com").roles("CLIENTE")))
+                .andExpect(status().isForbidden());
+
+        mvc.perform(post("/admin/usuarios/" + outroAdmin.getId() + "/perfil")
+                        .with(user("admin@example.com").roles("ADMINISTRADOR")).with(csrf())
+                        .param("perfil", "CLIENTE"))
+                .andExpect(status().is3xxRedirection());
+        assertEquals(Perfil.CLIENTE, usuarios.findByEmailIgnoreCase(outroAdmin.getEmail()).orElseThrow().getPerfil());
+        assertEquals(true, clientes.existsById(outroAdmin.getId()));
+
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class,
+                () -> adminUsuarios.alterarPerfil(admin.getId(), Perfil.CLIENTE, "operador@example.com"));
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class,
+                () -> adminUsuarios.alterarStatus(admin.getId(), admin.getEmail()));
+
+        adminUsuarios.alterarStatus(outroAdmin.getId(), admin.getEmail());
+        assertEquals(false, usuarioDetails.loadUserByUsername(outroAdmin.getEmail()).isEnabled());
+        adminUsuarios.alterarStatus(outroAdmin.getId(), admin.getEmail());
+        assertEquals(true, usuarioDetails.loadUserByUsername(outroAdmin.getEmail()).isEnabled());
     }
 }

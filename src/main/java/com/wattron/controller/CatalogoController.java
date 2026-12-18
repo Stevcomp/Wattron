@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.security.core.Authentication;
 
 @Controller
 public class CatalogoController {
@@ -20,7 +21,11 @@ public class CatalogoController {
     }
 
     @GetMapping("/")
-    public String inicio(Model model) {
+    public String inicio(Model model, Authentication autenticacao) {
+        if (autenticacao != null && autenticacao.getAuthorities().stream()
+                .anyMatch(authority -> authority.getAuthority().equals("ROLE_ADMINISTRADOR"))) {
+            return "redirect:/admin";
+        }
         model.addAttribute("destaques", equipamentos.findAllByAtivoTrueAndCategoria_AtivaTrueOrderByNomeAsc().stream().limit(3).toList());
         return "public/home";
     }

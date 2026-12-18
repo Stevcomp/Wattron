@@ -48,4 +48,8 @@ public class Usuario {
     public String getSenhaHash() { return senhaHash; }
     public Perfil getPerfil() { return perfil; }
     public boolean isAtivo() { return ativo; }
+
+    public void definirAtivo(boolean ativo) { this.ativo = ativo; }
+
+    public void alterarPerfil(Perfil perfil) { this.perfil = perfil; }
 }

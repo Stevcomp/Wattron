@@ -35,12 +35,12 @@ A aplicação fica em `http://localhost:8080`. O SQL não cria uma senha adminis
 ./mvnw.cmd package
 ```
 
-Os testes atuais cobrem cálculos, cadastro, validação de endereços, orçamento→contrato→pagamento, cancelamento com estorno, devoluções, manutenção e administração do catálogo, além de telas públicas e privadas. A integração roda em H2 no modo MySQL; o banco MySQL deve estar disponível para validar o esquema de produção e o dialeto em uso real.
+Os testes atuais cobrem cálculos, cadastro, validação de endereços, orçamento→contrato→pagamento, cancelamento com estorno, devoluções, manutenção, administração do catálogo e permissões de contas, além de telas públicas e privadas. A integração roda em H2 no modo MySQL; o banco MySQL deve estar disponível para validar o esquema de produção e o dialeto em uso real.
 
 ## Próximas frentes
 
-1. Concluir a administração de usuários, perfis e controles de acesso.
-2. Ampliar os testes web de segurança e revisar a configuração inicial do administrador.
+1. Ampliar os testes web de segurança e validar o provisionamento inicial do administrador.
+2. Preparar a demonstração final com contas e dados de exemplo documentados.
 3. Validar esquema e consultas contra MySQL real e documentar a implantação.
 
 As telas PHP continuam recuperáveis e executáveis no ambiente legado; a migração é incremental para permitir comparação e preservar o trabalho da equipe original.
