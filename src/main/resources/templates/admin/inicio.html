@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Painel administrativo | Wattron</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
-<body>
+<body><a class="skip-link" href="#main-content">Pular para o conteúdo</a>
 <header class="site-header"><a class="brand" th:href="@{/admin}">WATTRON<span>ADMIN</span></a><nav aria-label="Navegação administrativa"><a th:href="@{/admin/usuarios}">Contas</a><form method="post" th:action="@{/logout}"><button class="nav-button" type="submit">Sair</button></form></nav></header>
-<main class="section"><p class="eyebrow">OPERAÇÕES WATTRON</p><h1>Painel administrativo</h1><p class="lead">Acompanhe as solicitações e mantenha a operação organizada.</p>
+<main id="main-content" tabindex="-1" class="section"><p class="eyebrow">OPERAÇÕES WATTRON</p><h1>Painel administrativo</h1><p class="lead">Acompanhe as solicitações e mantenha a operação organizada.</p>
 <div class="dashboard-grid admin-dashboard">
 <a class="dashboard-card" th:href="@{/admin/orcamentos}"><span class="dashboard-icon" aria-hidden="true">↗</span><h2>Orçamentos</h2><p>Revise solicitações e aprove propostas para gerar contratos.</p><strong>Abrir fila de orçamentos →</strong></a>
 <a class="dashboard-card" th:href="@{/admin/contratos}"><span class="dashboard-icon" aria-hidden="true">▤</span><h2>Contratos e locações</h2><p>Inicie locações, acompanhe atrasos e registre devoluções.</p><strong>Gerenciar contratos →</strong></a>

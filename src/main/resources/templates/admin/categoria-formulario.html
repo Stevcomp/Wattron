@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title th:text="${categoriaId == null} ? 'Nova categoria | Wattron' : 'Editar categoria | Wattron'">Categoria | Wattron</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
-<body>
+<body><a class="skip-link" href="#main-content">Pular para o conteúdo</a>
 <header class="site-header"><a class="brand" th:href="@{/}">WATTRON<span>ADMIN</span></a><nav class="admin-nav" aria-label="Navegação administrativa"><a th:href="@{/admin/catalogo}">Catálogo</a><form method="post" th:action="@{/logout}"><button class="nav-button" type="submit">Sair</button></form></nav></header>
-<main class="section auth-page"><section class="auth-card auth-card-wide"><p class="eyebrow">GESTÃO DO CATÁLOGO</p><h1 th:text="${categoriaId == null} ? 'Nova categoria' : 'Editar categoria'">Categoria</h1><div class="notice notice-error" role="alert" th:if="${erro}" th:text="${erro}"></div>
+<main id="main-content" tabindex="-1" class="section auth-page"><section class="auth-card auth-card-wide"><p class="eyebrow">GESTÃO DO CATÁLOGO</p><h1 th:text="${categoriaId == null} ? 'Nova categoria' : 'Editar categoria'">Categoria</h1><div class="notice notice-error" role="alert" th:if="${erro}" th:text="${erro}"></div>
 <form class="form-stack" method="post" th:object="${form}" th:action="${categoriaId == null} ? @{/admin/categorias} : @{/admin/categorias/{id}(id=${categoriaId})}">
 <label for="nome">Nome</label><input id="nome" type="text" th:field="*{nome}" maxlength="80" required><span class="field-error" th:errors="*{nome}"></span>
 <label for="descricao">Descrição (opcional)</label><textarea id="descricao" th:field="*{descricao}" maxlength="500" rows="4"></textarea><span class="field-error" th:errors="*{descricao}"></span><p class="form-hint">O endereço público é gerado automaticamente a partir do nome.</p>
