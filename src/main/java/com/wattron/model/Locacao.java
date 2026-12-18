@@ -30,6 +30,10 @@ public class Locacao {
     private LocalDate dataFimPrevista;
     @Column(name = "data_devolucao")
     private LocalDate dataDevolucao;
+    @Column(name="condicao_devolucao", length=30)
+    private String condicaoDevolucao;
+    @Column(name="observacoes_devolucao", columnDefinition="text")
+    private String observacoesDevolucao;
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private StatusLocacao status = StatusLocacao.AGENDADA;
@@ -50,6 +54,8 @@ public class Locacao {
     public LocalDate getDataFimPrevista() { return dataFimPrevista; }
     public LocalDate getDataDevolucao() { return dataDevolucao; }
     public StatusLocacao getStatus() { return status; }
+    public String getCondicaoDevolucao(){return condicaoDevolucao;}
+    public String getObservacoesDevolucao(){return observacoesDevolucao;}
     public void solicitarDevolucao() {
         if (status != StatusLocacao.EM_ANDAMENTO && status != StatusLocacao.ATRASADA)
             throw new IllegalStateException("Somente locações em andamento podem solicitar devolução.");
@@ -69,13 +75,15 @@ public class Locacao {
         status = StatusLocacao.ATRASADA;
     }
 
-    void devolver(LocalDate data) {
+    void devolver(LocalDate data, String condicao, String observacoes) {
         if (status != StatusLocacao.DEVOLUCAO_SOLICITADA) {
             throw new IllegalStateException("Somente uma locação em andamento pode ser devolvida.");
         }
         if (data.isBefore(dataInicio)) throw new IllegalArgumentException("A devolução não pode anteceder o início da locação.");
         status = StatusLocacao.ENCERRADA;
         dataDevolucao = data;
+        condicaoDevolucao=condicao;
+        observacoesDevolucao=observacoes;
     }
 
     void cancelar() {

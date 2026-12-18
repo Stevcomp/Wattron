@@ -50,11 +50,15 @@ public interface EquipamentoRepository extends JpaRepository<Equipamento, Long> 
                       AND NOT EXISTS (SELECT 1 FROM locacoes l WHERE l.item_orcamento_id = io.id)), 0)
                 - COALESCE((SELECT SUM(io.quantidade) FROM locacoes l
                     JOIN itens_orcamento io ON io.id = l.item_orcamento_id
-                    WHERE io.equipamento_id = e.id AND l.status IN ('AGENDADA','EM_ANDAMENTO','ATRASADA')
-                      AND l.data_inicio <= :fim AND l.data_fim_prevista >= :inicio), 0)
+                    WHERE io.equipamento_id = e.id AND l.status IN ('AGENDADA','EM_ANDAMENTO','ATRASADA','DEVOLUCAO_SOLICITADA')
+                      AND l.data_inicio <= :fim
+                      AND (l.status IN ('ATRASADA','DEVOLUCAO_SOLICITADA')
+                           OR (l.status = 'EM_ANDAMENTO' AND l.data_fim_prevista < CURRENT_DATE)
+                           OR l.data_fim_prevista >= :inicio)), 0)
                 - COALESCE((SELECT SUM(m.quantidade) FROM manutencoes m
                     WHERE m.equipamento_id = e.id AND m.status IN ('AGENDADA','EM_ANDAMENTO')
-                      AND m.inicio <= :fim AND m.previsao_fim >= :inicio), 0), 0)
+                      AND m.inicio <= :fim
+                      AND (m.status = 'EM_ANDAMENTO' OR m.previsao_fim >= :inicio)), 0), 0)
             FROM equipamentos e WHERE e.id = :equipamentoId
             """, nativeQuery = true)
     Integer calcularDisponibilidade(@Param("equipamentoId") Long equipamentoId,

@@ -36,6 +36,7 @@ import com.wattron.service.UsuarioDetailsService;
 import com.wattron.repository.ChamadoRepository;
 import com.wattron.repository.ContratoRepository;
 import com.wattron.repository.PagamentoRepository;
+import com.wattron.repository.OrcamentoRepository;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import org.junit.jupiter.api.BeforeEach;
@@ -48,6 +49,7 @@ import static org.springframework.security.test.web.servlet.setup.SecurityMockMv
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
+import jakarta.persistence.EntityManager;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -84,6 +86,9 @@ class OrcamentoIntegracaoTest {
     @Autowired private ChamadoRepository chamados;
     @Autowired private ContratoRepository contratos;
     @Autowired private PagamentoRepository pagamentos;
+    @Autowired private OrcamentoRepository orcamentos;
+    @Autowired private EntityManager entityManager;
+    @Autowired private com.wattron.repository.ManutencaoRepository manutencoes;
     @Autowired private WebApplicationContext webContext;
     private MockMvc mvc;
 
@@ -184,12 +189,16 @@ class OrcamentoIntegracaoTest {
         assertEquals(StatusChamado.RESPONDIDO, chamado.getStatus());
         assertEquals(1, chamado.getRespostas().size());
         assertEquals("Admin Demo", chamado.getRespostas().getFirst().getAutor().getNome());
+        assertEquals(StatusChamado.ENCERRADO, chamadoService.encerrar(chamado.getId()).getStatus());
         assertEquals(0, chamados.findAllByCliente_Usuario_EmailIgnoreCaseOrderByIdDesc("outra@example.com").size());
         try {
             mvc.perform(get("/cliente/chamados/" + chamado.getId())
                             .with(user("cliente@example.com").roles("CLIENTE")))
                     .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isOk())
                     .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.view().name("cliente/chamado-detalhe"));
+            mvc.perform(get("/cliente/chamados/" + chamado.getId())
+                            .with(user("outra@example.com").roles("CLIENTE")))
+                    .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isNotFound());
             mvc.perform(get("/admin/chamados/" + chamado.getId())
                             .with(user("admin@example.com").roles("ADMINISTRADOR")))
                     .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isOk())
@@ -295,11 +304,14 @@ class OrcamentoIntegracaoTest {
 
         adminManutencao.iniciar(manutencao.getId());
         assertEquals(StatusManutencao.EM_ANDAMENTO, manutencao.getStatus());
+        assertEquals(1, equipamentos.calcularDisponibilidade(equipamento.getId(), LocalDate.now().plusDays(5), LocalDate.now().plusDays(5)),
+                "Manutenção em andamento continua bloqueando unidades após a data estimada.");
         org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class, () -> adminManutencao.cancelar(manutencao.getId()));
         adminManutencao.concluir(manutencao.getId());
         assertEquals(StatusManutencao.CONCLUIDA, manutencao.getStatus());
         assertEquals(LocalDate.now(), manutencao.getConcluidaEm());
         assertEquals(2, equipamentos.calcularDisponibilidade(equipamento.getId(), form.getInicio(), form.getPrevisaoFim()));
+        assertEquals(2, equipamentos.calcularDisponibilidade(equipamento.getId(), LocalDate.now().plusDays(5), LocalDate.now().plusDays(5)));
     }
 
     @Test
@@ -328,6 +340,15 @@ class OrcamentoIntegracaoTest {
 
         var solicitacao = contratoService.solicitarDevolucao("cliente@example.com", contrato.getId(), contrato.getLocacoes().getFirst().getId());
         assertEquals(StatusLocacao.DEVOLUCAO_SOLICITADA, solicitacao.getLocacoes().getFirst().getStatus());
+        assertEquals(1, equipamentos.calcularDisponibilidade(equipamento.getId(), form.getDataInicio(), form.getDataFim()), "A unidade continua ocupada enquanto a devolução aguarda confirmação.");
+        mvc.perform(get("/cliente/contratos/" + contrato.getId()).with(user("cliente@example.com").roles("CLIENTE")))
+                .andExpect(status().isOk()).andExpect(view().name("cliente/contrato-detalhe"))
+                .andExpect(content().string(containsString("DEVOLUCAO_SOLICITADA")));
+        mvc.perform(get("/admin/devolucoes").with(user("admin@example.com").roles("ADMINISTRADOR")))
+                .andExpect(status().isOk()).andExpect(view().name("admin/devolucoes"));
+        mvc.perform(get("/admin/contratos/" + contrato.getId()).with(user("admin@example.com").roles("ADMINISTRADOR")))
+                .andExpect(status().isOk()).andExpect(view().name("admin/contrato-detalhe"))
+                .andExpect(content().string(containsString("confirmar-devolucao")));
         var encerrado = contratoService.devolver(contrato.getId(), contrato.getLocacoes().getFirst().getId());
         assertEquals(StatusContrato.ENCERRADO, encerrado.getStatus());
         assertEquals(StatusLocacao.ENCERRADA, encerrado.getLocacoes().getFirst().getStatus());
@@ -372,6 +393,23 @@ class OrcamentoIntegracaoTest {
                 .andExpect(content().string(containsString("segundo-admin@example.com")));
         mvc.perform(get("/admin/usuarios").with(user("cliente@example.com").roles("CLIENTE")))
                 .andExpect(status().isForbidden());
+        mvc.perform(get("/admin/exportar/equipamentos").with(user("cliente@example.com").roles("CLIENTE")))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/admin/exportar/equipamentos").with(user("admin@example.com").roles("ADMINISTRADOR")))
+                .andExpect(status().isOk()).andExpect(content().string(containsString("Nome")));
+        equipamentos.save(new Equipamento(equipamento.getCategoria(), "Compressor", "Demo", "CP-10",
+                "Equipamento de teste", new BigDecimal("50.00"), 1));
+        mvc.perform(get("/admin/catalogo").with(user("admin@example.com").roles("ADMINISTRADOR"))
+                        .param("busca", "Escavadeira").param("categoriaId", equipamento.getCategoria().getId().toString()).param("ativo", "true"))
+                .andExpect(status().isOk()).andExpect(content().string(containsString("Escavadeira")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(containsString("Compressor"))));
+        mvc.perform(get("/admin/exportar/equipamentos").with(user("admin@example.com").roles("ADMINISTRADOR"))
+                        .param("busca", "Escavadeira").param("categoriaId", equipamento.getCategoria().getId().toString()).param("ativo", "true"))
+                .andExpect(status().isOk()).andExpect(content().string(containsString("Escavadeira")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(containsString("Compressor"))));
+        mvc.perform(get("/admin").with(user("admin@example.com").roles("ADMINISTRADOR")))
+                .andExpect(status().isOk()).andExpect(content().string(containsString("receita-chart")))
+                .andExpect(content().string(containsString("estoque-chart")));
         mvc.perform(get("/cliente/chamados").with(user("admin@example.com").roles("ADMINISTRADOR")))
                 .andExpect(status().isForbidden());
 
@@ -391,5 +429,144 @@ class OrcamentoIntegracaoTest {
         assertEquals(false, usuarioDetails.loadUserByUsername(outroAdmin.getEmail()).isEnabled());
         adminUsuarios.alterarStatus(outroAdmin.getId(), admin.getEmail());
         assertEquals(true, usuarioDetails.loadUserByUsername(outroAdmin.getEmail()).isEnabled());
+    }
+
+    @Test
+    void documentosDeOrcamentoRespeitamPropriedadeDoCliente() throws Exception {
+        var form=new SolicitacaoOrcamentoForm(); form.setEquipamentoId(equipamento.getId()); form.setEnderecoId(endereco.getId());
+        form.setDataInicio(LocalDate.now()); form.setDataFim(LocalDate.now()); form.setQuantidade(1);
+        var quote=solicitacoes.solicitar("cliente@example.com",form);
+        mvc.perform(get("/orcamentos/"+quote.getId()+"/imprimir").with(user("cliente@example.com").roles("CLIENTE")))
+                .andExpect(status().isOk()).andExpect(view().name("documento/orcamento"));
+        mvc.perform(get("/orcamentos/"+quote.getId()+"/imprimir").with(user("outro@example.com").roles("CLIENTE")))
+                .andExpect(status().isNotFound());
+        var contrato=contratoService.aprovarOrcamento(quote.getId());
+        pagamentoService.pagar("cliente@example.com",contrato.getId(),MetodoPagamento.PIX_SIMULADO);
+        mvc.perform(get("/cliente/contratos/"+contrato.getId()+"/imprimir").with(user("cliente@example.com").roles("CLIENTE")))
+                .andExpect(status().isOk()).andExpect(view().name("documento/contrato"));
+        mvc.perform(get("/cliente/contratos/"+contrato.getId()+"/imprimir").with(user("outro@example.com").roles("CLIENTE")))
+                .andExpect(status().isNotFound());
+        mvc.perform(get("/cliente/contratos/"+contrato.getId()+"/comprovante").with(user("cliente@example.com").roles("CLIENTE")))
+                .andExpect(status().isOk()).andExpect(view().name("documento/comprovante"));
+        mvc.perform(get("/cliente/contratos/"+contrato.getId()+"/comprovante").with(user("outro@example.com").roles("CLIENTE")))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void expiracaoDaReservaLiberaDisponibilidadeEAtualizaStatus() {
+        var form=new SolicitacaoOrcamentoForm(); form.setEquipamentoId(equipamento.getId()); form.setEnderecoId(endereco.getId());
+        form.setDataInicio(LocalDate.now().plusDays(2)); form.setDataFim(LocalDate.now().plusDays(2)); form.setQuantidade(1);
+        var quote=solicitacoes.solicitar("cliente@example.com",form);
+        assertEquals(1,equipamentos.calcularDisponibilidade(equipamento.getId(),form.getDataInicio(),form.getDataFim()));
+        assertEquals(1,orcamentos.expirarReservas(java.time.LocalDateTime.now().plusDays(1)));
+        entityManager.clear();
+        assertEquals(com.wattron.model.StatusOrcamento.EXPIRADO,orcamentos.findById(quote.getId()).orElseThrow().getStatus());
+        assertEquals(2,equipamentos.calcularDisponibilidade(equipamento.getId(),form.getDataInicio(),form.getDataFim()));
+    }
+
+    @Test
+    void locacaoAtrasadaContinuaIndisponivelMesmoAposFimPrevisto() {
+        var form=new SolicitacaoOrcamentoForm(); form.setEquipamentoId(equipamento.getId()); form.setEnderecoId(endereco.getId());
+        form.setDataInicio(LocalDate.now()); form.setDataFim(LocalDate.now()); form.setQuantidade(1);
+        var quote=solicitacoes.solicitar("cliente@example.com",form);
+        var contrato=contratoService.aprovarOrcamento(quote.getId());
+        pagamentoService.pagar("cliente@example.com",contrato.getId(),MetodoPagamento.PIX_SIMULADO);
+        contratoService.iniciar(contrato.getId());
+        org.springframework.test.util.ReflectionTestUtils.setField(contrato.getLocacoes().getFirst(),"dataFimPrevista",LocalDate.now().minusDays(1));
+        contratoService.marcarAtrasada(contrato.getId(),contrato.getLocacoes().getFirst().getId());
+        assertEquals(1,equipamentos.calcularDisponibilidade(equipamento.getId(),LocalDate.now(),LocalDate.now()));
+    }
+
+    @Test
+    void indicadoresFinanceirosIgnoramEstornosEIncluemMesesSemReceita() throws Exception {
+        var primeiroForm=new SolicitacaoOrcamentoForm(); primeiroForm.setEquipamentoId(equipamento.getId()); primeiroForm.setEnderecoId(endereco.getId());
+        primeiroForm.setDataInicio(LocalDate.now().plusDays(1)); primeiroForm.setDataFim(LocalDate.now().plusDays(1)); primeiroForm.setQuantidade(1);
+        var primeiroOrcamento=solicitacoes.solicitar("cliente@example.com",primeiroForm);
+        var primeiroContrato=contratoService.aprovarOrcamento(primeiroOrcamento.getId());
+        var primeiroPagamento=pagamentoService.pagar("cliente@example.com",primeiroContrato.getId(),MetodoPagamento.PIX_SIMULADO);
+        org.junit.jupiter.api.Assertions.assertThrows(com.wattron.service.OrcamentoIndisponivelException.class,
+                () -> pagamentoService.pagar("cliente@example.com",primeiroContrato.getId(),MetodoPagamento.PIX_SIMULADO));
+
+        var segundoForm=new SolicitacaoOrcamentoForm(); segundoForm.setEquipamentoId(equipamento.getId()); segundoForm.setEnderecoId(endereco.getId());
+        segundoForm.setDataInicio(LocalDate.now().plusDays(10)); segundoForm.setDataFim(LocalDate.now().plusDays(10)); segundoForm.setQuantidade(1);
+        var segundoOrcamento=solicitacoes.solicitar("cliente@example.com",segundoForm);
+        var segundoContrato=contratoService.aprovarOrcamento(segundoOrcamento.getId());
+        pagamentoService.pagar("cliente@example.com",segundoContrato.getId(),MetodoPagamento.PIX_SIMULADO);
+        contratoService.cancelar(segundoContrato.getId());
+        var pendenteForm=new SolicitacaoOrcamentoForm(); pendenteForm.setEquipamentoId(equipamento.getId()); pendenteForm.setEnderecoId(endereco.getId());
+        pendenteForm.setDataInicio(LocalDate.now().plusDays(20)); pendenteForm.setDataFim(LocalDate.now().plusDays(20)); pendenteForm.setQuantidade(1);
+        solicitacoes.solicitar("cliente@example.com",pendenteForm);
+
+        var receita=primeiroPagamento.getValor();
+        assertEquals(receita,pagamentos.receitaConfirmada());
+        assertEquals(receita,pagamentos.receitaEntre(LocalDate.now().withDayOfMonth(1).atStartOfDay(),LocalDate.now().withDayOfMonth(1).plusMonths(1).atStartOfDay()));
+        var resultado=mvc.perform(get("/admin").with(user("admin@example.com").roles("ADMINISTRADOR")))
+                .andExpect(status().isOk()).andReturn();
+        var model=resultado.getModelAndView().getModel();
+        assertEquals(receita,model.get("receitaTotal"));
+        assertEquals(receita,model.get("receitaMes"));
+        assertEquals(receita,model.get("ticketMedio"));
+        assertEquals(1L,model.get("orcamentosPendentes"));
+        assertEquals(0,model.get("equipamentosEmManutencao"));
+        assertEquals(2,model.get("equipamentosDisponiveis"));
+        assertEquals(0L,model.get("equipamentosAlugados"));
+        assertEquals(0L,model.get("locacoesAtivas"));
+        assertEquals(0L,model.get("devolucoesPendentes"));
+        assertEquals(6,((java.util.List<?>)model.get("mesesReceita")).size());
+        assertEquals(6,((java.util.List<?>)model.get("valoresReceita")).size());
+        var receitaMensal=(java.util.List<?>)model.get("valoresReceita");
+        assertEquals("0.00",receitaMensal.getFirst());
+        assertEquals(receita.setScale(2,java.math.RoundingMode.HALF_UP).toPlainString(),receitaMensal.getLast());
+        var estoque=(java.util.List<?>)model.get("estoqueValores");
+        assertEquals(4,estoque.size());
+        assertEquals(2,((Number)estoque.get(0)).intValue());
+        assertEquals(0,((Number)estoque.get(1)).intValue());
+        assertEquals(0,((Number)estoque.get(2)).intValue());
+        assertEquals(0,((Number)estoque.get(3)).intValue());
+        mvc.perform(get("/admin/contratos").with(user("admin@example.com").roles("ADMINISTRADOR")).param("status","AGENDADO"))
+                .andExpect(status().isOk()).andExpect(view().name("admin/contratos"))
+                .andExpect(content().string(containsString(primeiroContrato.getNumero())))
+                .andExpect(content().string(org.hamcrest.Matchers.not(containsString(segundoContrato.getNumero()))));
+        mvc.perform(get("/admin/exportar/contratos").with(user("admin@example.com").roles("ADMINISTRADOR")).param("status","AGENDADO"))
+                .andExpect(status().isOk()).andExpect(content().string(containsString(primeiroContrato.getNumero())))
+                .andExpect(content().string(org.hamcrest.Matchers.not(containsString(segundoContrato.getNumero()))));
+        mvc.perform(get("/admin/exportar/locacoes").with(user("admin@example.com").roles("ADMINISTRADOR")).param("statusLocacao","AGENDADA"))
+                .andExpect(status().isOk()).andExpect(content().string(containsString(primeiroContrato.getNumero())))
+                .andExpect(content().string(org.hamcrest.Matchers.not(containsString(segundoContrato.getNumero()))));
+    }
+
+    @Test
+    void clienteNaoPodeEditarEnderecoDeOutroCliente() throws Exception {
+        var owner=usuarios.save(new Usuario("Outro Cliente","outro-cliente@example.com","hash",Perfil.CLIENTE));
+        clientes.save(new Cliente(owner,null,null));
+        mvc.perform(post("/cliente/enderecos/"+endereco.getId()).with(user("outro-cliente@example.com").roles("CLIENTE")).with(csrf())
+                .param("apelido","Casa").param("cep","01001-000").param("logradouro","Rua B").param("numero","2")
+                .param("bairro","Centro").param("cidade","São Paulo").param("estado","SP"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void confirmacaoDeDevolucaoComDanoCriaManutencaoEImpedeDuplicidade() throws Exception {
+        var form=new SolicitacaoOrcamentoForm(); form.setEquipamentoId(equipamento.getId()); form.setEnderecoId(endereco.getId());
+        form.setDataInicio(LocalDate.now()); form.setDataFim(LocalDate.now()); form.setQuantidade(1);
+        var quote=solicitacoes.solicitar("cliente@example.com",form); var contrato=contratoService.aprovarOrcamento(quote.getId());
+        pagamentoService.pagar("cliente@example.com",contrato.getId(),MetodoPagamento.PIX_SIMULADO); contratoService.iniciar(contrato.getId());
+        org.junit.jupiter.api.Assertions.assertEquals(contrato.getOrcamento().getTotal(),pagamentos.receitaConfirmada());
+        var locacaoId=contrato.getLocacoes().getFirst().getId(); contratoService.solicitarDevolucao("cliente@example.com",contrato.getId(),locacaoId);
+        org.junit.jupiter.api.Assertions.assertThrows(com.wattron.service.OrcamentoIndisponivelException.class,
+                () -> contratoService.solicitarDevolucao("cliente@example.com",contrato.getId(),locacaoId));
+        mvc.perform(post("/admin/contratos/"+contrato.getId()+"/locacoes/"+locacaoId+"/confirmar-devolucao")
+                .with(user("admin@example.com").roles("ADMINISTRADOR")).with(csrf()).param("condicao","DANIFICADA")
+                .param("observacoes","Inspeção necessária").param("manutencao","false").param("dataDevolucao",LocalDate.now().toString()))
+                .andExpect(status().is3xxRedirection());
+        var ended=contratos.findById(contrato.getId()).orElseThrow();
+        assertEquals(StatusLocacao.ENCERRADA,ended.getLocacoes().getFirst().getStatus());
+        assertEquals("DANIFICADA",ended.getLocacoes().getFirst().getCondicaoDevolucao());
+        assertEquals("Inspeção necessária",ended.getLocacoes().getFirst().getObservacoesDevolucao());
+        assertEquals(1,manutencoes.findAllByOrderByInicioDescIdDesc().stream().filter(m->m.getEquipamento().getId().equals(equipamento.getId())).count());
+        org.junit.jupiter.api.Assertions.assertEquals(contrato.getOrcamento().getTotal(),pagamentos.receitaConfirmada(),"Pagamento confirmado permanece na receita após a devolução.");
+        org.junit.jupiter.api.Assertions.assertThrows(com.wattron.service.OrcamentoIndisponivelException.class,
+                ()->contratoService.devolver(contrato.getId(),locacaoId,LocalDate.now(),"APTA",null,false));
+        assertEquals(1,equipamentos.calcularDisponibilidade(equipamento.getId(),LocalDate.now(),LocalDate.now()));
     }
 }
