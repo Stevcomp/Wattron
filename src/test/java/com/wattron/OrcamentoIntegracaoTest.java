@@ -3,6 +3,7 @@ package com.wattron;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.wattron.dto.SolicitacaoOrcamentoForm;
+import com.wattron.dto.ChamadoForm;
 import com.wattron.model.Categoria;
 import com.wattron.model.Cliente;
 import com.wattron.model.Endereco;
@@ -10,6 +11,8 @@ import com.wattron.model.Equipamento;
 import com.wattron.model.Perfil;
 import com.wattron.model.Usuario;
 import com.wattron.model.MetodoPagamento;
+import com.wattron.model.Chamado;
+import com.wattron.model.StatusChamado;
 import com.wattron.repository.CategoriaRepository;
 import com.wattron.repository.ClienteRepository;
 import com.wattron.repository.EnderecoRepository;
@@ -18,6 +21,8 @@ import com.wattron.repository.UsuarioRepository;
 import com.wattron.service.SolicitacaoOrcamentoService;
 import com.wattron.service.ContratoService;
 import com.wattron.service.PagamentoSimuladoService;
+import com.wattron.service.ChamadoService;
+import com.wattron.repository.ChamadoRepository;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,6 +37,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
@@ -55,6 +61,8 @@ class OrcamentoIntegracaoTest {
     @Autowired private SolicitacaoOrcamentoService solicitacoes;
     @Autowired private ContratoService contratoService;
     @Autowired private PagamentoSimuladoService pagamentoService;
+    @Autowired private ChamadoService chamadoService;
+    @Autowired private ChamadoRepository chamados;
     @Autowired private WebApplicationContext webContext;
     private MockMvc mvc;
 
@@ -128,5 +136,44 @@ class OrcamentoIntegracaoTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("public/equipamento"))
                 .andExpect(content().string(containsString("Solicitar orçamento")));
+    }
+
+    @Test
+    void chamadoEPrivadoDoClienteERecebeRespostaDaEquipe() {
+        var form = new ChamadoForm();
+        form.setAssunto("Dúvida de operação");
+        form.setDescricao("Preciso de ajuda com o equipamento.");
+        form.setEquipamentoId(equipamento.getId());
+        var chamado = chamadoService.abrir("cliente@example.com", form);
+        var admin = usuarios.save(new Usuario("Admin Demo", "admin@example.com", "hash", Perfil.ADMINISTRADOR));
+
+        chamadoService.responderAdministrador(chamado.getId(), admin.getEmail(), "Vamos ajudar você.");
+
+        assertEquals(StatusChamado.RESPONDIDO, chamado.getStatus());
+        assertEquals(1, chamado.getRespostas().size());
+        assertEquals("Admin Demo", chamado.getRespostas().getFirst().getAutor().getNome());
+        assertEquals(0, chamados.findAllByCliente_Usuario_EmailIgnoreCaseOrderByIdDesc("outra@example.com").size());
+        try {
+            mvc.perform(get("/cliente/chamados/" + chamado.getId())
+                            .with(user("cliente@example.com").roles("CLIENTE")))
+                    .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isOk())
+                    .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.view().name("cliente/chamado-detalhe"));
+            mvc.perform(get("/admin/chamados/" + chamado.getId())
+                            .with(user("admin@example.com").roles("ADMINISTRADOR")))
+                    .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isOk())
+                    .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.view().name("admin/chamado-detalhe"));
+        } catch (Exception e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    @Test
+    void renderizaPaginasDeSuporteParaOsPapeisAutorizados() throws Exception {
+        mvc.perform(get("/cliente/chamados").with(user("cliente@example.com").roles("CLIENTE")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("cliente/chamados"));
+        mvc.perform(get("/admin/chamados").with(user("admin@example.com").roles("ADMINISTRADOR")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin/chamados"));
     }
 }

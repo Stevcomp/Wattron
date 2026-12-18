@@ -1,12 +1,12 @@
-﻿# Wattron
+# Wattron
 
 Projeto acadêmico desenvolvido em equipe para apoiar uma empresa de equipamentos de mecatrônica industrial. O produto conecta clientes e equipe administrativa em jornadas de catálogo, orçamentos, contratos e suporte. Os créditos e a implementação original em PHP foram preservados nas pastas `ADMINISTRADOR/`, `CLIENTE/`, `GLOBAIS/` e `PARTES/` enquanto a migração incremental para Java avança.
 
 ## Estado da migração
 
-A aplicação Java usa Java 21, Spring Boot, Spring MVC, Thymeleaf, Spring Data JPA, Spring Security e MySQL. A estrutura atual tem cadastro e autenticação por sessão, catálogo público, endereços privados, solicitação e acompanhamento de orçamento, aprovação administrativa, contrato/locação e pagamento demonstrativo. O esquema de referência e dados demonstrativos ficam em `Wattron.sql`; o Hibernate valida o esquema existente em vez de alterá-lo automaticamente.
+A aplicação Java usa Java 21, Spring Boot, Spring MVC, Thymeleaf, Spring Data JPA, Spring Security e MySQL. A estrutura atual tem cadastro e autenticação por sessão, catálogo público, endereços privados, solicitação e acompanhamento de orçamento, aprovação administrativa, contrato/locação, pagamento demonstrativo e suporte com chamados e respostas associadas ao cliente e ao autor. O esquema de referência e dados demonstrativos ficam em `Wattron.sql`; o Hibernate valida o esquema existente em vez de alterá-lo automaticamente.
 
-Fluxos disponíveis: navegador → controladores MVC → serviços → repositórios JPA → banco → modelos Thymeleaf. Orçamentos pendentes reservam estoque por 30 minutos e armazenam um snapshot dos dados e preço. Administradores aprovam a solicitação para gerar contrato e locações. O pagamento registra um estado demonstrativo e nunca solicita dados financeiros reais. Suporte e restante da administração ainda estão em migração.
+Fluxos disponíveis: navegador → controladores MVC → serviços → repositórios JPA → banco → modelos Thymeleaf. Orçamentos pendentes reservam estoque por 30 minutos e armazenam um snapshot dos dados e preço. Administradores aprovam a solicitação para gerar contrato e locações. O pagamento registra um estado demonstrativo e nunca solicita dados financeiros reais. Restam telas de gestão geral, ciclo de manutenção e etapas adicionais de contrato.
 
 ## Requisitos
 
@@ -35,13 +35,12 @@ A aplicação fica em `http://localhost:8080`. O SQL não cria uma senha adminis
 ./mvnw.cmd package
 ```
 
-Os testes atuais cobrem cálculos, cadastro, validação de endereços, fluxo JPA de orçamento→contrato→pagamento e renderização das telas públicas. A integração roda em H2 no modo MySQL; o banco MySQL deve estar disponível para validar o esquema de produção e o dialeto em uso real.
+Os testes atuais cobrem cálculos, cadastro, validação de endereços, fluxo JPA de orçamento→contrato→pagamento, operações de suporte e renderização de telas públicas, de cliente e administrativas. A integração roda em H2 no modo MySQL; o banco MySQL deve estar disponível para validar o esquema de produção e o dialeto em uso real.
 
 ## Próximas frentes
 
-1. Concluir a área administrativa de usuários, equipamentos e manutenção.
-2. Implementar suporte com chamados e respostas privadas ao cliente.
-3. Completar ações de contrato, cancelamento e ciclo de manutenção.
-4. Validar esquema e consultas contra MySQL e ampliar testes de segurança web.
+1. Concluir a área administrativa de usuários, categorias e equipamentos.
+2. Completar ações de contrato, cancelamento e ciclo de manutenção.
+3. Validar esquema e consultas contra MySQL e ampliar testes de segurança web.
 
 As telas PHP continuam recuperáveis e executáveis no ambiente legado; a migração é incremental para permitir comparação e preservar o trabalho da equipe original.
