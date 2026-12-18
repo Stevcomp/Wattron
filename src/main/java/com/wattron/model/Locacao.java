@@ -47,5 +47,33 @@ public class Locacao {
     public ItemOrcamento getItemOrcamento() { return itemOrcamento; }
     public LocalDate getDataInicio() { return dataInicio; }
     public LocalDate getDataFimPrevista() { return dataFimPrevista; }
+    public LocalDate getDataDevolucao() { return dataDevolucao; }
     public StatusLocacao getStatus() { return status; }
+
+    void iniciar(LocalDate hoje) {
+        if (status != StatusLocacao.AGENDADA) throw new IllegalStateException("Somente locações agendadas podem ser iniciadas.");
+        if (dataInicio.isAfter(hoje)) throw new IllegalStateException("A locação só pode iniciar na data prevista.");
+        status = StatusLocacao.EM_ANDAMENTO;
+    }
+
+    void marcarAtrasada(LocalDate hoje) {
+        if (status != StatusLocacao.EM_ANDAMENTO || !dataFimPrevista.isBefore(hoje)) {
+            throw new IllegalStateException("A locação ainda não ultrapassou a data prevista de devolução.");
+        }
+        status = StatusLocacao.ATRASADA;
+    }
+
+    void devolver(LocalDate data) {
+        if (status != StatusLocacao.EM_ANDAMENTO && status != StatusLocacao.ATRASADA) {
+            throw new IllegalStateException("Somente uma locação em andamento pode ser devolvida.");
+        }
+        if (data.isBefore(dataInicio)) throw new IllegalArgumentException("A devolução não pode anteceder o início da locação.");
+        status = StatusLocacao.ENCERRADA;
+        dataDevolucao = data;
+    }
+
+    void cancelar() {
+        if (status != StatusLocacao.AGENDADA) throw new IllegalStateException("Somente locações agendadas podem ser canceladas.");
+        status = StatusLocacao.CANCELADA;
+    }
 }

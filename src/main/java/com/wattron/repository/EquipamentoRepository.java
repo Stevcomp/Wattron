@@ -46,7 +46,7 @@ public interface EquipamentoRepository extends JpaRepository<Equipamento, Long> 
                     WHERE io.equipamento_id = e.id
                       AND o.data_inicio <= :fim AND o.data_fim >= :inicio
                       AND (o.status = 'APROVADO' OR (o.status = 'PENDENTE' AND o.reserva_expira_em > CURRENT_TIMESTAMP))
-                      AND NOT EXISTS (SELECT 1 FROM locacoes l WHERE l.item_orcamento_id = io.id AND l.status <> 'CANCELADA')), 0)
+                      AND NOT EXISTS (SELECT 1 FROM locacoes l WHERE l.item_orcamento_id = io.id)), 0)
                 - COALESCE((SELECT SUM(io.quantidade) FROM locacoes l
                     JOIN itens_orcamento io ON io.id = l.item_orcamento_id
                     WHERE io.equipamento_id = e.id AND l.status IN ('AGENDADA','EM_ANDAMENTO','ATRASADA')

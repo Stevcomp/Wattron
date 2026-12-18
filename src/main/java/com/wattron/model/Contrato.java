@@ -14,6 +14,7 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -51,5 +52,47 @@ public class Contrato {
     public String getNumero() { return numero; }
     public Orcamento getOrcamento() { return orcamento; }
     public StatusContrato getStatus() { return status; }
+    public LocalDateTime getEncerradoEm() { return encerradoEm; }
     public List<Locacao> getLocacoes() { return List.copyOf(locacoes); }
+
+    public void iniciar(LocalDate hoje) {
+        if (status != StatusContrato.AGENDADO) throw new IllegalStateException("Somente contratos agendados podem ser iniciados.");
+        for (var locacao : locacoes) locacao.iniciar(hoje);
+        status = StatusContrato.EM_ANDAMENTO;
+    }
+
+    public void marcarAtrasada(Long locacaoId, LocalDate hoje) {
+        if (status != StatusContrato.EM_ANDAMENTO && status != StatusContrato.ATRASADO) {
+            throw new IllegalStateException("O contrato não está em andamento.");
+        }
+        obterLocacao(locacaoId).marcarAtrasada(hoje);
+        status = StatusContrato.ATRASADO;
+    }
+
+    public void devolver(Long locacaoId, LocalDate data, LocalDateTime agora) {
+        if (status != StatusContrato.EM_ANDAMENTO && status != StatusContrato.ATRASADO) {
+            throw new IllegalStateException("O contrato não está em andamento.");
+        }
+        obterLocacao(locacaoId).devolver(data);
+        if (locacoes.stream().allMatch(locacao -> locacao.getStatus() == com.wattron.model.StatusLocacao.ENCERRADA)) {
+            status = StatusContrato.ENCERRADO;
+            encerradoEm = agora;
+        } else if (locacoes.stream().anyMatch(locacao -> locacao.getStatus() == com.wattron.model.StatusLocacao.ATRASADA)) {
+            status = StatusContrato.ATRASADO;
+        } else {
+            status = StatusContrato.EM_ANDAMENTO;
+        }
+    }
+
+    public void cancelar(LocalDateTime agora) {
+        if (status != StatusContrato.AGENDADO) throw new IllegalStateException("Somente contratos agendados podem ser cancelados.");
+        for (var locacao : locacoes) locacao.cancelar();
+        status = StatusContrato.CANCELADO;
+        encerradoEm = agora;
+    }
+
+    private Locacao obterLocacao(Long id) {
+        return locacoes.stream().filter(locacao -> locacao.getId() != null && locacao.getId().equals(id)).findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Locação não encontrada neste contrato."));
+    }
 }

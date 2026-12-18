@@ -11,12 +11,16 @@ import org.springframework.data.repository.query.Param;
 import jakarta.persistence.LockModeType;
 
 public interface ContratoRepository extends JpaRepository<Contrato, Long> {
+    @EntityGraph(attributePaths = {"orcamento.cliente.usuario"})
+    List<Contrato> findAllByOrderByIdDesc();
+
     @EntityGraph(attributePaths = {"orcamento.itens"})
     List<Contrato> findAllByOrcamento_Cliente_Usuario_EmailIgnoreCaseOrderByIdDesc(String email);
 
     @EntityGraph(attributePaths = {"orcamento", "locacoes.itemOrcamento"})
     Optional<Contrato> findByIdAndOrcamento_Cliente_Usuario_EmailIgnoreCase(Long id, String email);
 
+    @EntityGraph(attributePaths = {"orcamento.cliente.usuario", "locacoes.itemOrcamento"})
     Optional<Contrato> findById(Long id);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)

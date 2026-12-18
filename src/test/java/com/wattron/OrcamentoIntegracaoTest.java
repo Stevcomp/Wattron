@@ -17,6 +17,9 @@ import com.wattron.model.MetodoPagamento;
 import com.wattron.model.Chamado;
 import com.wattron.model.StatusChamado;
 import com.wattron.model.StatusManutencao;
+import com.wattron.model.StatusContrato;
+import com.wattron.model.StatusLocacao;
+import com.wattron.model.StatusPagamento;
 import com.wattron.repository.CategoriaRepository;
 import com.wattron.repository.ClienteRepository;
 import com.wattron.repository.EnderecoRepository;
@@ -29,6 +32,8 @@ import com.wattron.service.ChamadoService;
 import com.wattron.service.AdminCatalogoService;
 import com.wattron.service.AdminManutencaoService;
 import com.wattron.repository.ChamadoRepository;
+import com.wattron.repository.ContratoRepository;
+import com.wattron.repository.PagamentoRepository;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import org.junit.jupiter.api.BeforeEach;
@@ -73,6 +78,8 @@ class OrcamentoIntegracaoTest {
     @Autowired private AdminCatalogoService adminCatalogo;
     @Autowired private AdminManutencaoService adminManutencao;
     @Autowired private ChamadoRepository chamados;
+    @Autowired private ContratoRepository contratos;
+    @Autowired private PagamentoRepository pagamentos;
     @Autowired private WebApplicationContext webContext;
     private MockMvc mvc;
 
@@ -275,5 +282,56 @@ class OrcamentoIntegracaoTest {
         assertEquals(StatusManutencao.CONCLUIDA, manutencao.getStatus());
         assertEquals(LocalDate.now(), manutencao.getConcluidaEm());
         assertEquals(2, equipamentos.calcularDisponibilidade(equipamento.getId(), form.getInicio(), form.getPrevisaoFim()));
+    }
+
+    @Test
+    void contratoIniciaComPagamentoRegistraDevolucaoEEncerraLocacao() throws Exception {
+        var form = new SolicitacaoOrcamentoForm();
+        form.setEquipamentoId(equipamento.getId());
+        form.setEnderecoId(endereco.getId());
+        form.setDataInicio(LocalDate.now());
+        form.setDataFim(LocalDate.now().plusDays(2));
+        form.setQuantidade(1);
+        var orcamento = solicitacoes.solicitar("cliente@example.com", form);
+        var contrato = contratoService.aprovarOrcamento(orcamento.getId());
+        pagamentoService.pagar("cliente@example.com", contrato.getId(), MetodoPagamento.PIX_SIMULADO);
+        mvc.perform(get("/admin/contratos").with(user("admin@example.com").roles("ADMINISTRADOR")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin/contratos"))
+                .andExpect(content().string(containsString(contrato.getNumero())));
+        mvc.perform(get("/admin/contratos/" + contrato.getId()).with(user("admin@example.com").roles("ADMINISTRADOR")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin/contrato-detalhe"));
+
+        var emAndamento = contratoService.iniciar(contrato.getId());
+        assertEquals(StatusContrato.EM_ANDAMENTO, emAndamento.getStatus());
+        assertEquals(StatusLocacao.EM_ANDAMENTO, emAndamento.getLocacoes().getFirst().getStatus());
+        assertEquals(1, equipamentos.calcularDisponibilidade(equipamento.getId(), form.getDataInicio(), form.getDataFim()));
+
+        var encerrado = contratoService.devolver(contrato.getId(), contrato.getLocacoes().getFirst().getId());
+        assertEquals(StatusContrato.ENCERRADO, encerrado.getStatus());
+        assertEquals(StatusLocacao.ENCERRADA, encerrado.getLocacoes().getFirst().getStatus());
+        assertEquals(LocalDate.now(), encerrado.getLocacoes().getFirst().getDataDevolucao());
+        assertEquals(2, equipamentos.calcularDisponibilidade(equipamento.getId(), form.getDataInicio(), form.getDataFim()));
+    }
+
+    @Test
+    void cancelarContratoAgendadoEstornaPagamentoESoltaReserva() {
+        var form = new SolicitacaoOrcamentoForm();
+        form.setEquipamentoId(equipamento.getId());
+        form.setEnderecoId(endereco.getId());
+        form.setDataInicio(LocalDate.now().plusDays(1));
+        form.setDataFim(LocalDate.now().plusDays(2));
+        form.setQuantidade(1);
+        var orcamento = solicitacoes.solicitar("cliente@example.com", form);
+        var contrato = contratoService.aprovarOrcamento(orcamento.getId());
+        pagamentoService.pagar("cliente@example.com", contrato.getId(), MetodoPagamento.PIX_SIMULADO);
+
+        var cancelado = contratoService.cancelar(contrato.getId());
+
+        assertEquals(StatusContrato.CANCELADO, cancelado.getStatus());
+        assertEquals(StatusLocacao.CANCELADA, cancelado.getLocacoes().getFirst().getStatus());
+        assertEquals(StatusPagamento.ESTORNADO, pagamentos.findFirstByContrato_IdOrderByIdDesc(contrato.getId()).orElseThrow().getStatus());
+        assertEquals(2, equipamentos.calcularDisponibilidade(equipamento.getId(), form.getDataInicio(), form.getDataFim()));
     }
 }

@@ -12,6 +12,8 @@ import com.wattron.model.Orcamento;
 import com.wattron.model.StatusOrcamento;
 import com.wattron.repository.ContratoRepository;
 import com.wattron.repository.OrcamentoRepository;
+import com.wattron.repository.PagamentoRepository;
+import com.wattron.model.StatusPagamento;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -26,12 +28,13 @@ import org.mockito.junit.jupiter.MockitoExtension;
 class ContratoServiceTest {
     @Mock private OrcamentoRepository orcamentos;
     @Mock private ContratoRepository contratos;
+    @Mock private PagamentoRepository pagamentos;
     @Mock private Orcamento orcamento;
     @Mock private ItemOrcamento item;
     private ContratoService service;
 
     @BeforeEach
-    void preparar() { service = new ContratoService(orcamentos, contratos); }
+    void preparar() { service = new ContratoService(orcamentos, contratos, pagamentos); }
 
     @Test
     void aprovaOrcamentoReservadoEGravaLocacao() {
@@ -61,5 +64,15 @@ class ContratoServiceTest {
 
         verify(contratos, never()).save(any());
         verify(orcamento, never()).aprovar();
+    }
+
+    @Test
+    void iniciarLocacaoExigePagamentoConfirmado() {
+        var contrato = org.mockito.Mockito.mock(com.wattron.model.Contrato.class);
+        when(contratos.findByIdForUpdate(12L)).thenReturn(Optional.of(contrato));
+        when(pagamentos.existsByContrato_IdAndStatus(12L, StatusPagamento.CONFIRMADO)).thenReturn(false);
+
+        assertThrows(OrcamentoIndisponivelException.class, () -> service.iniciar(12L));
+        verify(contrato, never()).iniciar(any());
     }
 }

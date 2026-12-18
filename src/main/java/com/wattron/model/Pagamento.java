@@ -52,4 +52,9 @@ public class Pagamento {
     public StatusPagamento getStatus() { return status; }
     public String getReferencia() { return referencia; }
     public LocalDateTime getConfirmadoEm() { return confirmadoEm; }
+
+    public void estornar() {
+        if (status != StatusPagamento.CONFIRMADO) throw new IllegalStateException("Somente pagamentos confirmados podem ser estornados.");
+        status = StatusPagamento.ESTORNADO;
+    }
 }

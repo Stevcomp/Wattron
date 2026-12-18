@@ -4,6 +4,10 @@ import com.wattron.model.Contrato;
 import com.wattron.model.Locacao;
 import com.wattron.repository.ContratoRepository;
 import com.wattron.repository.OrcamentoRepository;
+import com.wattron.repository.PagamentoRepository;
+import com.wattron.model.StatusPagamento;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,10 +16,12 @@ import org.springframework.transaction.annotation.Transactional;
 public class ContratoService {
     private final OrcamentoRepository orcamentos;
     private final ContratoRepository contratos;
+    private final PagamentoRepository pagamentos;
 
-    public ContratoService(OrcamentoRepository orcamentos, ContratoRepository contratos) {
+    public ContratoService(OrcamentoRepository orcamentos, ContratoRepository contratos, PagamentoRepository pagamentos) {
         this.orcamentos = orcamentos;
         this.contratos = contratos;
+        this.pagamentos = pagamentos;
     }
 
     @Transactional
@@ -35,5 +41,62 @@ public class ContratoService {
             contrato.adicionarLocacao(new Locacao(item, orcamento.getDataInicio(), orcamento.getDataFim()));
         }
         return contratos.save(contrato);
+    }
+
+    @Transactional
+    public Contrato iniciar(Long contratoId) {
+        var contrato = carregarParaAtualizar(contratoId);
+        if (!pagamentos.existsByContrato_IdAndStatus(contratoId, StatusPagamento.CONFIRMADO)) {
+            throw new OrcamentoIndisponivelException("Confirme o pagamento demonstrativo antes de iniciar a locação.");
+        }
+        try {
+            contrato.iniciar(LocalDate.now());
+            return contrato;
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            throw new OrcamentoIndisponivelException(e.getMessage());
+        }
+    }
+
+    @Transactional
+    public Contrato marcarAtrasada(Long contratoId, Long locacaoId) {
+        var contrato = carregarParaAtualizar(contratoId);
+        try {
+            contrato.marcarAtrasada(locacaoId, LocalDate.now());
+            return contrato;
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            throw new OrcamentoIndisponivelException(e.getMessage());
+        }
+    }
+
+    @Transactional
+    public Contrato devolver(Long contratoId, Long locacaoId) {
+        var contrato = carregarParaAtualizar(contratoId);
+        try {
+            contrato.devolver(locacaoId, LocalDate.now(), LocalDateTime.now());
+            return contrato;
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            throw new OrcamentoIndisponivelException(e.getMessage());
+        }
+    }
+
+    @Transactional
+    public Contrato cancelar(Long contratoId) {
+        var contrato = carregarParaAtualizar(contratoId);
+        if (contrato.getStatus() != com.wattron.model.StatusContrato.AGENDADO) {
+            throw new OrcamentoIndisponivelException("Somente contratos agendados podem ser cancelados.");
+        }
+        var pagamento = pagamentos.findFirstByContrato_IdOrderByIdDesc(contratoId).orElse(null);
+        if (pagamento != null && pagamento.getStatus() == StatusPagamento.CONFIRMADO) pagamento.estornar();
+        try {
+            contrato.cancelar(LocalDateTime.now());
+            return contrato;
+        } catch (IllegalStateException e) {
+            throw new OrcamentoIndisponivelException(e.getMessage());
+        }
+    }
+
+    private Contrato carregarParaAtualizar(Long contratoId) {
+        return contratos.findByIdForUpdate(contratoId)
+                .orElseThrow(() -> new OrcamentoIndisponivelException("Contrato não encontrado."));
     }
 }
