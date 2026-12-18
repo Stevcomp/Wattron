@@ -4,6 +4,7 @@ import com.wattron.dto.CadastroClienteForm;
 import com.wattron.service.CadastroClienteService;
 import com.wattron.service.EmailJaCadastradoException;
 import jakarta.validation.Valid;
+import java.nio.charset.StandardCharsets;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -28,6 +29,9 @@ public class CadastroController {
     @PostMapping("/cadastro")
     public String cadastrar(@Valid @ModelAttribute("form") CadastroClienteForm form,
                             BindingResult resultado, Model model) {
+        if (form.getSenha() != null && form.getSenha().getBytes(StandardCharsets.UTF_8).length > 72) {
+            resultado.rejectValue("senha", "senha.bcrypt.tamanho", "A senha deve ocupar no máximo 72 bytes em UTF-8.");
+        }
         if (resultado.hasErrors()) return "public/cadastro";
         try {
             cadastro.cadastrar(form);

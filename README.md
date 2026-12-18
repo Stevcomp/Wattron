@@ -4,9 +4,9 @@ Projeto acadêmico desenvolvido em equipe para apoiar uma empresa de equipamento
 
 ## Estado da migração
 
-A aplicação Java usa Java 21, Spring Boot, Spring MVC, Thymeleaf, Spring Data JPA, Spring Security e MySQL. A estrutura atual tem cadastro e autenticação por sessão, catálogo público, endereços privados, solicitação e acompanhamento de orçamento, aprovação administrativa, contrato/locação, pagamento demonstrativo e suporte com chamados e respostas associadas ao cliente e ao autor. O esquema de referência e dados demonstrativos ficam em `Wattron.sql`; o Hibernate valida o esquema existente em vez de alterá-lo automaticamente.
+A aplicação Java usa Java 21, Spring Boot, Spring MVC, Thymeleaf, Spring Data JPA, Spring Security e MySQL. Inclui cadastro e login, catálogo público, painel do cliente, orçamentos com reserva de estoque, contratos e pagamentos demonstrativos, gestão administrativa de usuários/categorias/equipamentos, manutenção e suporte por chamados. O esquema de referência e dados demonstrativos ficam em `Wattron.sql`; o Hibernate valida o esquema existente em vez de alterá-lo automaticamente.
 
-Fluxos disponíveis: navegador → controladores MVC → serviços → repositórios JPA → banco → modelos Thymeleaf. Orçamentos pendentes reservam estoque por 30 minutos e armazenam um snapshot dos dados e preço. Administradores aprovam a solicitação para gerar contrato e locações. O pagamento registra um estado demonstrativo e nunca solicita dados financeiros reais. Restam telas de gestão geral, ciclo de manutenção e etapas adicionais de contrato.
+Fluxos disponíveis: navegador → controladores MVC → serviços → repositórios JPA → banco → modelos Thymeleaf. Orçamentos pendentes reservam estoque por 30 minutos e armazenam um snapshot dos dados e preço. Administradores aprovam, iniciam, cancelam e encerram contratos; o ciclo de manutenção também afeta a disponibilidade. Pagamentos são simulados e não coletam dados financeiros reais. O cadastro público cria somente clientes; o painel controla contas e protege o último administrador ativo.
 
 ## Requisitos
 
@@ -26,7 +26,7 @@ Configure `WATTRON_DB_URL`, `WATTRON_DB_USER` e `WATTRON_DB_PASSWORD` no ambient
 ./mvnw.cmd spring-boot:run
 ```
 
-A aplicação fica em `http://localhost:8080`. O SQL não cria uma senha administrativa padrão; crie a conta inicial por um processo controlado e grave apenas um hash BCrypt em `usuarios.senha_hash`.
+A aplicação fica em `http://localhost:8080`. Para criar o primeiro administrador, configure temporariamente `WATTRON_BOOTSTRAP_ADMIN_NAME`, `WATTRON_BOOTSTRAP_ADMIN_EMAIL` e `WATTRON_BOOTSTRAP_ADMIN_PASSWORD` no ambiente antes do primeiro início. A senha precisa ter ao menos 16 caracteres; a aplicação grava somente o hash BCrypt e não cria senha padrão. O bootstrap só cria a conta quando ainda não existe administrador ativo; depois remova os três valores. O arquivo `.env` é ignorado pelo Git.
 
 ## Compilar e testar
 
@@ -39,8 +39,8 @@ Os testes atuais cobrem cálculos, cadastro, validação de endereços, orçamen
 
 ## Próximas frentes
 
-1. Ampliar os testes web de segurança e validar o provisionamento inicial do administrador.
-2. Preparar a demonstração final com contas e dados de exemplo documentados.
-3. Validar esquema e consultas contra MySQL real e documentar a implantação.
+1. Revisar acessibilidade, fluxos no celular e texto de interface em todas as áreas.
+2. Validar esquema e consultas contra MySQL real e documentar a implantação.
+3. Preparar relatório final de integração e demonstração do portfólio.
 
 As telas PHP continuam recuperáveis e executáveis no ambiente legado; a migração é incremental para permitir comparação e preservar o trabalho da equipe original.

@@ -160,6 +160,17 @@ class OrcamentoIntegracaoTest {
     }
 
     @Test
+    void cadastroDevolveErroDeCampoParaSenhaUnicodeAcimaDoLimiteDoBcrypt() throws Exception {
+        mvc.perform(post("/cadastro").with(csrf())
+                        .param("nome", "Cliente Unicode")
+                        .param("email", "unicode@example.com")
+                        .param("senha", "😀".repeat(19)))
+                .andExpect(status().isOk())
+                .andExpect(view().name("public/cadastro"))
+                .andExpect(content().string(containsString("72 bytes em UTF-8")));
+    }
+
+    @Test
     void chamadoEPrivadoDoClienteERecebeRespostaDaEquipe() {
         var form = new ChamadoForm();
         form.setAssunto("Dúvida de operação");
@@ -241,6 +252,9 @@ class OrcamentoIntegracaoTest {
     @Test
     void administradorPodeCriarCategoriaPelaTelaEClienteNaoPodeAcessarGestao() throws Exception {
         mvc.perform(get("/admin/catalogo").with(user("cliente@example.com").roles("CLIENTE")))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/admin/categorias").with(user("admin@example.com").roles("ADMINISTRADOR"))
+                        .param("nome", "Sem CSRF"))
                 .andExpect(status().isForbidden());
         mvc.perform(post("/admin/categorias").with(user("admin@example.com").roles("ADMINISTRADOR")).with(csrf())
                         .param("nome", "Soldagem")
@@ -355,6 +369,8 @@ class OrcamentoIntegracaoTest {
                 .andExpect(view().name("admin/usuarios"))
                 .andExpect(content().string(containsString("segundo-admin@example.com")));
         mvc.perform(get("/admin/usuarios").with(user("cliente@example.com").roles("CLIENTE")))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/cliente/chamados").with(user("admin@example.com").roles("ADMINISTRADOR")))
                 .andExpect(status().isForbidden());
 
         mvc.perform(post("/admin/usuarios/" + outroAdmin.getId() + "/perfil")
