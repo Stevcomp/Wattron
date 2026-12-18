@@ -39,7 +39,8 @@ class SolicitacaoOrcamentoServiceTest {
 
     @BeforeEach
     void preparar() {
-        service = new SolicitacaoOrcamentoService(clientes, enderecos, equipamentos, orcamentos, new CalculadoraOrcamento());
+        service = new SolicitacaoOrcamentoService(clientes, enderecos, equipamentos, orcamentos,
+                new CalculadoraOrcamento(new FreteProperties("6.75")));
     }
 
     @Test
@@ -60,6 +61,8 @@ class SolicitacaoOrcamentoServiceTest {
 
         assertEquals(3, salvo.getDiasCobrados());
         assertEquals(new BigDecimal("60.00"), salvo.getTotal());
+        assertEquals(new BigDecimal("0.00"), salvo.getValorFrete());
+        assertEquals(new BigDecimal("6.75"), salvo.getTarifaFreteKm());
         assertEquals(1, salvo.getItens().size());
         assertEquals("Escavadeira", salvo.getItens().getFirst().getNomeSnapshot());
         assertEquals(new BigDecimal("10.00"), salvo.getItens().getFirst().getValorDiariaSnapshot());
@@ -97,6 +100,28 @@ class SolicitacaoOrcamentoServiceTest {
         when(orcamentos.save(any(Orcamento.class))).thenAnswer(invocation -> invocation.getArgument(0));
         var saved = service.solicitar("cliente@example.com", form);
         assertEquals(new BigDecimal("94.38"), saved.getTotal());
+    }
+
+    @Test
+    void registraNoHistoricoAmesmaTarifaUsadaNoCalculo() {
+        service = new SolicitacaoOrcamentoService(clientes, enderecos, equipamentos, orcamentos,
+                new CalculadoraOrcamento(new FreteProperties("9.20")));
+        var form = formulario(LocalDate.now(), LocalDate.now(), 1);
+        form.setEntrega(true);
+        form.setDistanciaKm(new BigDecimal("5"));
+        when(clientes.findByUsuario_EmailIgnoreCase("cliente@example.com")).thenReturn(Optional.of(cliente));
+        when(enderecos.findByIdAndCliente_Usuario_EmailIgnoreCase(4L, "cliente@example.com")).thenReturn(Optional.of(endereco));
+        when(equipamentos.findByIdAndAtivoTrueForUpdate(7L)).thenReturn(Optional.of(equipamento));
+        when(equipamentos.calcularDisponibilidade(7L, form.getDataInicio(), form.getDataFim())).thenReturn(1);
+        when(equipamento.getId()).thenReturn(7L);
+        when(equipamento.getValorDiaria()).thenReturn(new BigDecimal("10.00"));
+        when(equipamento.getNome()).thenReturn("Demo"); when(equipamento.getMarca()).thenReturn("M"); when(equipamento.getModelo()).thenReturn("X");
+        when(orcamentos.save(any(Orcamento.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        var saved = service.solicitar("cliente@example.com", form);
+
+        assertEquals(new BigDecimal("9.20"), saved.getTarifaFreteKm());
+        assertEquals(new BigDecimal("46.00"), saved.getTotal().subtract(saved.getSubtotal()));
     }
 
     private SolicitacaoOrcamentoForm formulario(LocalDate inicio, LocalDate fim, int quantidade) {

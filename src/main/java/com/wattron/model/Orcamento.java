@@ -111,7 +111,10 @@ public class Orcamento {
     public LocalDate getDataInicio() { return dataInicio; }
     public LocalDate getDataFim() { return dataFim; }
     public int getDiasCobrados() { return diasCobrados; }
+    public BigDecimal getSubtotal() { return subtotal; }
+    public BigDecimal getValorFrete() { return valorFrete; }
     public BigDecimal getTotal() { return total; }
+    public BigDecimal getTarifaFreteKm() { return tarifaFreteKm; }
     public StatusOrcamento getStatus() { return status; }
     public LocalDateTime getReservaExpiraEm() { return reservaExpiraEm; }
     public List<ItemOrcamento> getItens() { return List.copyOf(itens); }

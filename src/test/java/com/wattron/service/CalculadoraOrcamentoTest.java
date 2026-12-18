@@ -8,7 +8,7 @@ import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 
 class CalculadoraOrcamentoTest {
-    private final CalculadoraOrcamento calculadora = new CalculadoraOrcamento();
+    private final CalculadoraOrcamento calculadora = new CalculadoraOrcamento(new FreteProperties("6.75"));
 
     @Test
     void contaAmbasAsDatasComoDiarias() {
@@ -23,6 +23,21 @@ class CalculadoraOrcamentoTest {
     @Test
     void usaTarifaHistoricaDeFrete() {
         assertEquals(new BigDecimal("67.50"), calculadora.calcularFrete(new BigDecimal("10")));
+    }
+
+    @Test
+    void aplicaTarifaConfiguradaDiferenteDoValorPadrao() {
+        var calculadoraConfigurada = new CalculadoraOrcamento(new FreteProperties("8.40"));
+        assertEquals(new BigDecimal("105.00"), calculadoraConfigurada.calcularFrete(new BigDecimal("12.5")));
+    }
+
+    @Test
+    void rejeitaDistanciaNegativaETarifaInvalida() {
+        assertThrows(IllegalArgumentException.class, () -> calculadora.calcularFrete(new BigDecimal("-1")));
+        assertThrows(IllegalArgumentException.class,
+                () -> calculadora.calcularFrete(BigDecimal.ONE, BigDecimal.ZERO));
+        assertThrows(IllegalArgumentException.class, () -> new FreteProperties("abc"));
+        assertThrows(IllegalArgumentException.class, () -> new FreteProperties("-2.00"));
     }
 
     @Test

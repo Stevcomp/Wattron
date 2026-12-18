@@ -8,7 +8,11 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class CalculadoraOrcamento {
-    private static final BigDecimal TARIFA_FRETE_POR_KM = new BigDecimal("6.75");
+    private final FreteProperties freteProperties;
+
+    public CalculadoraOrcamento(FreteProperties freteProperties) {
+        this.freteProperties = freteProperties;
+    }
 
     /** Conta os dias inicial e final como diárias e cobra ao menos uma diária. */
     public int calcularDiarias(LocalDate inicio, LocalDate fim) {
@@ -22,7 +26,21 @@ public class CalculadoraOrcamento {
         if (distanciaKm == null || distanciaKm.signum() < 0) {
             throw new IllegalArgumentException("A distância não pode ser negativa.");
         }
-        return distanciaKm.multiply(TARIFA_FRETE_POR_KM).setScale(2, RoundingMode.HALF_UP);
+        return calcularFrete(distanciaKm, freteProperties.getTarifaPorKm());
+    }
+
+    public BigDecimal calcularFrete(BigDecimal distanciaKm, BigDecimal tarifaPorKm) {
+        if (distanciaKm == null || distanciaKm.signum() < 0) {
+            throw new IllegalArgumentException("A distância não pode ser negativa.");
+        }
+        if (tarifaPorKm == null || tarifaPorKm.signum() <= 0) {
+            throw new IllegalArgumentException("A tarifa de frete deve ser maior que zero.");
+        }
+        return distanciaKm.multiply(tarifaPorKm).setScale(2, RoundingMode.HALF_UP);
+    }
+
+    public BigDecimal getTarifaFretePorKm() {
+        return freteProperties.getTarifaPorKm();
     }
 
     public BigDecimal calcularItem(BigDecimal diaria, int quantidade, int diarias) {

@@ -8,6 +8,7 @@ import com.wattron.repository.EquipamentoRepository;
 import com.wattron.repository.EnderecoRepository;
 import com.wattron.repository.OrcamentoRepository;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -15,7 +16,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class SolicitacaoOrcamentoService {
-    private static final BigDecimal TARIFA_FRETE_KM = new BigDecimal(System.getenv().getOrDefault("WATTRON_FREIGHT_PER_KM", "6.75"));
     private static final BigDecimal DISTANCIA_PADRAO_KM = BigDecimal.ZERO.setScale(2);
     private final ClienteRepository clientes;
     private final EnderecoRepository enderecos;
@@ -52,12 +52,18 @@ public class SolicitacaoOrcamentoService {
         int dias = calculadora.calcularDiarias(form.getDataInicio(), form.getDataFim());
         BigDecimal subtotal = calculadora.calcularItem(equipamento.getValorDiaria(), form.getQuantidade(), dias);
         String numero = "ORC-" + UUID.randomUUID().toString().replace("-", "").substring(0, 12).toUpperCase(java.util.Locale.ROOT);
-        BigDecimal distancia = form.isEntrega() ? (form.getDistanciaKm() == null ? DISTANCIA_PADRAO_KM : form.getDistanciaKm()) : DISTANCIA_PADRAO_KM;
-        if (distancia.signum() < 0) throw new OrcamentoIndisponivelException("A distância estimada não pode ser negativa.");
-        BigDecimal frete = calculadora.calcularFrete(distancia);
+        if (form.getDistanciaKm() != null && form.getDistanciaKm().signum() < 0) {
+            throw new OrcamentoIndisponivelException("A distância estimada não pode ser negativa.");
+        }
+        BigDecimal distancia = form.isEntrega()
+                ? (form.getDistanciaKm() == null ? DISTANCIA_PADRAO_KM : form.getDistanciaKm())
+                : DISTANCIA_PADRAO_KM;
+        distancia = distancia.setScale(2, RoundingMode.HALF_UP);
+        BigDecimal tarifaFrete = calculadora.getTarifaFretePorKm();
+        BigDecimal frete = calculadora.calcularFrete(distancia, tarifaFrete);
         var orcamento = new Orcamento(numero, cliente, endereco, form.getDataInicio(), form.getDataFim(), dias,
                 subtotal, frete, distancia,
-                TARIFA_FRETE_KM, LocalDateTime.now().plusMinutes(30));
+                tarifaFrete, LocalDateTime.now().plusMinutes(30));
         orcamento.adicionarItem(new ItemOrcamento(equipamento, form.getQuantidade(), equipamento.getValorDiaria(), subtotal));
         return orcamentos.save(orcamento);
     }
