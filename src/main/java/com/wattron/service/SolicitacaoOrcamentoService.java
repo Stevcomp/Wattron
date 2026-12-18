@@ -15,9 +15,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class SolicitacaoOrcamentoService {
-    private static final BigDecimal TARIFA_FRETE_KM = new BigDecimal("6.75");
-    private static final BigDecimal DISTANCIA_NAO_CALCULADA = BigDecimal.ZERO.setScale(2);
-    private static final BigDecimal FRETE_NAO_CALCULADO = BigDecimal.ZERO.setScale(2);
+    private static final BigDecimal TARIFA_FRETE_KM = new BigDecimal(System.getenv().getOrDefault("WATTRON_FREIGHT_PER_KM", "6.75"));
+    private static final BigDecimal DISTANCIA_PADRAO_KM = BigDecimal.ZERO.setScale(2);
     private final ClienteRepository clientes;
     private final EnderecoRepository enderecos;
     private final EquipamentoRepository equipamentos;
@@ -53,8 +52,12 @@ public class SolicitacaoOrcamentoService {
         int dias = calculadora.calcularDiarias(form.getDataInicio(), form.getDataFim());
         BigDecimal subtotal = calculadora.calcularItem(equipamento.getValorDiaria(), form.getQuantidade(), dias);
         String numero = "ORC-" + UUID.randomUUID().toString().replace("-", "").substring(0, 12).toUpperCase(java.util.Locale.ROOT);
+        BigDecimal distancia = form.isEntrega() ? (form.getDistanciaKm() == null ? DISTANCIA_PADRAO_KM : form.getDistanciaKm()) : DISTANCIA_PADRAO_KM;
+        if (distancia.signum() < 0) throw new OrcamentoIndisponivelException("A distância estimada não pode ser negativa.");
+        BigDecimal frete = calculadora.calcularFrete(distancia);
         var orcamento = new Orcamento(numero, cliente, endereco, form.getDataInicio(), form.getDataFim(), dias,
-                subtotal, FRETE_NAO_CALCULADO, DISTANCIA_NAO_CALCULADA, TARIFA_FRETE_KM, LocalDateTime.now().plusMinutes(30));
+                subtotal, frete, distancia,
+                TARIFA_FRETE_KM, LocalDateTime.now().plusMinutes(30));
         orcamento.adicionarItem(new ItemOrcamento(equipamento, form.getQuantidade(), equipamento.getValorDiaria(), subtotal));
         return orcamentos.save(orcamento);
     }

@@ -11,6 +11,8 @@ public class SolicitacaoOrcamentoForm {
     @NotNull @FutureOrPresent private LocalDate dataInicio;
     @NotNull private LocalDate dataFim;
     @NotNull @Positive private Integer quantidade;
+    private boolean entrega;
+    private java.math.BigDecimal distanciaKm;
 
     public Long getEquipamentoId() { return equipamentoId; }
     public void setEquipamentoId(Long equipamentoId) { this.equipamentoId = equipamentoId; }
@@ -22,4 +24,8 @@ public class SolicitacaoOrcamentoForm {
     public void setDataFim(LocalDate dataFim) { this.dataFim = dataFim; }
     public Integer getQuantidade() { return quantidade; }
     public void setQuantidade(Integer quantidade) { this.quantidade = quantidade; }
+    public boolean isEntrega() { return entrega; }
+    public void setEntrega(boolean entrega) { this.entrega = entrega; }
+    public java.math.BigDecimal getDistanciaKm() { return distanciaKm; }
+    public void setDistanciaKm(java.math.BigDecimal distanciaKm) { this.distanciaKm = distanciaKm; }
 }

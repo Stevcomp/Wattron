@@ -55,7 +55,7 @@ public class AdminContratoController {
 
     @PostMapping("/admin/contratos/{id}/locacoes/{locacaoId}/devolucao")
     public String devolver(@PathVariable Long id, @PathVariable Long locacaoId, RedirectAttributes redirect) {
-        return executar(id, redirect, "Devolução registrada.", () -> service.devolver(id, locacaoId));
+        return executar(id, redirect, "Devolução confirmada.", () -> service.devolver(id, locacaoId));
     }
 
     private String executar(Long id, RedirectAttributes redirect, String sucesso, AcaoContrato acao) {
@@ -72,6 +72,8 @@ public class AdminContratoController {
         Contrato contrato = contratos.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         model.addAttribute("contrato", contrato);
+        model.addAttribute("locacoesPendentes", contrato.getLocacoes().stream()
+                .filter(l -> l.getStatus() == com.wattron.model.StatusLocacao.DEVOLUCAO_SOLICITADA).toList());
         model.addAttribute("pagamento", pagamentos.findFirstByContrato_IdOrderByIdDesc(id).orElse(null));
     }
 

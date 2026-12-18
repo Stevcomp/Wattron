@@ -31,13 +31,20 @@ public class CatalogoController {
     }
 
     @GetMapping("/catalogo")
-    public String catalogo(@RequestParam(required = false) String categoria, Model model) {
+    public String catalogo(@RequestParam(required = false) String categoria,
+                           @RequestParam(required = false) String busca, Model model) {
         var lista = categoria == null || categoria.isBlank()
                 ? equipamentos.findAllByAtivoTrueAndCategoria_AtivaTrueOrderByNomeAsc()
                 : equipamentos.findAllByAtivoTrueAndCategoria_AtivaTrueAndCategoria_SlugOrderByNomeAsc(categoria);
+        if (busca != null && !busca.isBlank()) {
+            String termo = busca.trim().toLowerCase(java.util.Locale.ROOT);
+            lista = lista.stream().filter(e -> (e.getNome() + " " + e.getMarca() + " " + e.getModelo())
+                    .toLowerCase(java.util.Locale.ROOT).contains(termo)).toList();
+        }
         model.addAttribute("equipamentos", lista);
         model.addAttribute("categorias", categorias.findAllByAtivaTrueOrderByNomeAsc());
         model.addAttribute("categoriaSelecionada", categoria == null ? "" : categoria);
+        model.addAttribute("busca", busca == null ? "" : busca);
         return "public/catalogo";
     }
 

@@ -30,11 +30,12 @@ public class OrcamentoController {
     private final ContratoRepository contratos;
     private final PagamentoSimuladoService pagamentoService;
     private final PagamentoRepository pagamentos;
-
+    private final com.wattron.service.ContratoService contratoService;
     public OrcamentoController(EquipamentoRepository equipamentos, EnderecoRepository enderecos,
                                OrcamentoRepository orcamentos, SolicitacaoOrcamentoService solicitacoes,
                                ContratoRepository contratos,
-                               PagamentoSimuladoService pagamentoService, PagamentoRepository pagamentos) {
+                               PagamentoSimuladoService pagamentoService, PagamentoRepository pagamentos,
+                               com.wattron.service.ContratoService contratoService) {
         this.equipamentos = equipamentos;
         this.enderecos = enderecos;
         this.orcamentos = orcamentos;
@@ -42,6 +43,7 @@ public class OrcamentoController {
         this.contratos = contratos;
         this.pagamentoService = pagamentoService;
         this.pagamentos = pagamentos;
+        this.contratoService = contratoService;
     }
 
     @GetMapping("/cliente/contratos")
@@ -76,6 +78,16 @@ public class OrcamentoController {
             model.addAttribute("pagamentoExistente", pagamentos.findFirstByContrato_IdOrderByIdDesc(id).orElse(null));
             model.addAttribute("erroPagamento", e.getMessage());
             return "cliente/contrato-detalhe";
+        }
+    }
+
+    @PostMapping("/cliente/contratos/{id}/locacoes/{locacaoId}/devolucao")
+    public String solicitarDevolucao(@PathVariable Long id, @PathVariable Long locacaoId, Authentication autenticacao) {
+        try {
+            contratoService.solicitarDevolucao(autenticacao.getName(), id, locacaoId);
+            return "redirect:/cliente/contratos/" + id + "?devolucao";
+        } catch (OrcamentoIndisponivelException e) {
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT, e.getMessage());
         }
     }
 

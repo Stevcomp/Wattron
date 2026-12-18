@@ -84,6 +84,10 @@ public class Contrato {
         }
     }
 
+    public void solicitarDevolucao(Long locacaoId) {
+        obterLocacao(locacaoId).solicitarDevolucao();
+    }
+
     public void cancelar(LocalDateTime agora) {
         if (status != StatusContrato.AGENDADO) throw new IllegalStateException("Somente contratos agendados podem ser cancelados.");
         for (var locacao : locacoes) locacao.cancelar();

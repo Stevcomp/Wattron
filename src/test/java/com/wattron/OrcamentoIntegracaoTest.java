@@ -326,6 +326,8 @@ class OrcamentoIntegracaoTest {
         assertEquals(StatusLocacao.EM_ANDAMENTO, emAndamento.getLocacoes().getFirst().getStatus());
         assertEquals(1, equipamentos.calcularDisponibilidade(equipamento.getId(), form.getDataInicio(), form.getDataFim()));
 
+        var solicitacao = contratoService.solicitarDevolucao("cliente@example.com", contrato.getId(), contrato.getLocacoes().getFirst().getId());
+        assertEquals(StatusLocacao.DEVOLUCAO_SOLICITADA, solicitacao.getLocacoes().getFirst().getStatus());
         var encerrado = contratoService.devolver(contrato.getId(), contrato.getLocacoes().getFirst().getId());
         assertEquals(StatusContrato.ENCERRADO, encerrado.getStatus());
         assertEquals(StatusLocacao.ENCERRADA, encerrado.getLocacoes().getFirst().getStatus());
