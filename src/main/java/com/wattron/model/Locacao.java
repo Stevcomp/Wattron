@@ -45,6 +45,7 @@ public class Locacao {
     void definirContrato(Contrato contrato) { this.contrato = contrato; }
     public Long getId() { return id; }
     public ItemOrcamento getItemOrcamento() { return itemOrcamento; }
+    public Contrato getContrato() { return contrato; }
     public LocalDate getDataInicio() { return dataInicio; }
     public LocalDate getDataFimPrevista() { return dataFimPrevista; }
     public LocalDate getDataDevolucao() { return dataDevolucao; }

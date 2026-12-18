@@ -1,6 +1,8 @@
 package com.wattron.controller;
 
 import com.wattron.dto.EnderecoForm;
+import com.wattron.dto.PerfilForm;
+import com.wattron.service.PerfilClienteService;
 import com.wattron.model.Endereco;
 import com.wattron.repository.ClienteRepository;
 import com.wattron.repository.EnderecoRepository;
@@ -17,10 +19,26 @@ import org.springframework.web.bind.annotation.PostMapping;
 public class AreaClienteController {
     private final ClienteRepository clientes;
     private final EnderecoRepository enderecos;
+    private final PerfilClienteService perfilService;
 
-    public AreaClienteController(ClienteRepository clientes, EnderecoRepository enderecos) {
+    public AreaClienteController(ClienteRepository clientes, EnderecoRepository enderecos, PerfilClienteService perfilService) {
         this.clientes = clientes;
         this.enderecos = enderecos;
+        this.perfilService = perfilService;
+    }
+
+    @org.springframework.web.bind.annotation.GetMapping("/cliente/perfil")
+    public String perfil(Authentication auth, Model model) {
+        var usuario=clientes.findByUsuario_EmailIgnoreCase(auth.getName()).orElseThrow().getUsuario();
+        var form=new PerfilForm(); form.setNome(usuario.getNome()); form.setEmail(usuario.getEmail());
+        model.addAttribute("form",form); return "cliente/perfil";
+    }
+
+    @PostMapping("/cliente/perfil")
+    public String salvarPerfil(@Valid @ModelAttribute("form") PerfilForm form, BindingResult result, Authentication auth, Model model) {
+        if(result.hasErrors()){model.addAttribute("erro", "Revise os campos informados."); return "cliente/perfil";}
+        try { perfilService.atualizar(auth.getName(),form); return "redirect:/cliente/perfil?salvo"; }
+        catch(IllegalArgumentException e){model.addAttribute("erro",e.getMessage()); return "cliente/perfil";}
     }
 
     @GetMapping("/cliente")
@@ -48,6 +66,17 @@ public class AreaClienteController {
         enderecos.save(new Endereco(cliente, form.getApelido().trim(), form.getCep().trim(),
                 form.getLogradouro().trim(), form.getNumero().trim(), blankToNull(form.getComplemento()),
                 form.getBairro().trim(), form.getCidade().trim(), form.getEstado().trim().toUpperCase(java.util.Locale.ROOT)));
+        return "redirect:/cliente/enderecos?salvo";
+    }
+
+    @PostMapping("/cliente/enderecos/{id}")
+    public String editarEndereco(@org.springframework.web.bind.annotation.PathVariable Long id,
+                                 @Valid @ModelAttribute("form") EnderecoForm form, BindingResult resultado,
+                                 Authentication auth, Model model) {
+        if (resultado.hasErrors()) { prepararPaginaEnderecos(auth,model); return "cliente/enderecos"; }
+        var endereco=enderecos.findByIdAndCliente_Usuario_EmailIgnoreCase(id,auth.getName())
+                .orElseThrow(()->new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND));
+        endereco.atualizar(form.getApelido().trim(),form.getCep().trim(),form.getLogradouro().trim(),form.getNumero().trim(),blankToNull(form.getComplemento()),form.getBairro().trim(),form.getCidade().trim(),form.getEstado().trim().toUpperCase(java.util.Locale.ROOT));
         return "redirect:/cliente/enderecos?salvo";
     }
 

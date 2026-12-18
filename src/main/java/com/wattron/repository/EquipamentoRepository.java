@@ -10,6 +10,7 @@ import jakarta.persistence.LockModeType;
 import java.time.LocalDate;
 
 public interface EquipamentoRepository extends JpaRepository<Equipamento, Long> {
+    long countByAtivoTrue();
     @EntityGraph(attributePaths = "categoria")
     java.util.List<Equipamento> findAllByAtivoTrueOrderByNomeAsc();
 

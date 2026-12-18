@@ -32,6 +32,13 @@ public class AdminContratoController {
         return "admin/contratos";
     }
 
+    @GetMapping("/admin/devolucoes")
+    public String devolucoes(Model model) {
+        model.addAttribute("contratos", contratos.findAllByOrderByIdDesc().stream()
+                .filter(c -> c.getLocacoes().stream().anyMatch(l -> l.getStatus()==com.wattron.model.StatusLocacao.DEVOLUCAO_SOLICITADA)).toList());
+        return "admin/devolucoes";
+    }
+
     @GetMapping("/admin/contratos/{id}")
     public String detalhe(@PathVariable Long id, Model model) {
         prepararDetalhe(id, model);

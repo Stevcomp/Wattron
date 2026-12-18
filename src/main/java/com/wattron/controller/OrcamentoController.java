@@ -97,6 +97,14 @@ public class OrcamentoController {
         return "cliente/orcamentos";
     }
 
+    @PostMapping("/orcamentos/{id}/cancelar")
+    public String cancelarOrcamento(@PathVariable Long id, Authentication auth) {
+        var orcamento=orcamentos.findByIdAndCliente_Usuario_EmailIgnoreCase(id,auth.getName())
+                .orElseThrow(()->new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND));
+        if(orcamento.getStatus()!=com.wattron.model.StatusOrcamento.PENDENTE) throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,"Orçamento não pode mais ser cancelado.");
+        orcamento.cancelar(); return "redirect:/orcamentos/"+id+"?cancelado";
+    }
+
     @GetMapping("/orcamentos/novo/{equipamentoId}")
     public String novo(@PathVariable Long equipamentoId, Authentication autenticacao, Model model) {
         var equipamento = equipamentos.findByIdAndAtivoTrue(equipamentoId).orElse(null);
@@ -138,6 +146,24 @@ public class OrcamentoController {
                 .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND));
         model.addAttribute("orcamento", orcamento);
         return "cliente/orcamento-detalhe";
+    }
+
+    @GetMapping("/orcamentos/{id}/imprimir")
+    public String imprimirOrcamento(@PathVariable Long id,Authentication auth,Model model){
+        var o=orcamentos.findByIdAndCliente_Usuario_EmailIgnoreCase(id,auth.getName()).orElseThrow(()->new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND));
+        model.addAttribute("orcamento",o); return "documento/orcamento";
+    }
+
+    @GetMapping("/cliente/contratos/{id}/imprimir")
+    public String imprimirContrato(@PathVariable Long id,Authentication auth,Model model){
+        var c=contratos.findByIdAndOrcamento_Cliente_Usuario_EmailIgnoreCase(id,auth.getName()).orElseThrow(()->new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND));
+        model.addAttribute("contrato",c); model.addAttribute("pagamento",pagamentos.findFirstByContrato_IdOrderByIdDesc(id).orElse(null)); return "documento/contrato";
+    }
+
+    @GetMapping("/cliente/contratos/{id}/comprovante")
+    public String imprimirComprovante(@PathVariable Long id,Authentication auth,Model model){
+        var c=contratos.findByIdAndOrcamento_Cliente_Usuario_EmailIgnoreCase(id,auth.getName()).orElseThrow(()->new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND));
+        model.addAttribute("contrato",c); model.addAttribute("pagamento",pagamentos.findFirstByContrato_IdOrderByIdDesc(id).orElseThrow(()->new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND))); return "documento/comprovante";
     }
 
     private void prepararFormulario(Authentication autenticacao, Model model,

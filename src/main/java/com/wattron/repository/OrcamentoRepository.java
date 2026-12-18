@@ -22,4 +22,7 @@ public interface OrcamentoRepository extends JpaRepository<Orcamento, Long> {
 
     @EntityGraph(attributePaths = {"cliente.usuario", "itens"})
     List<Orcamento> findAllByStatusOrderByIdAsc(com.wattron.model.StatusOrcamento status);
+    @org.springframework.data.jpa.repository.Modifying
+    @Query("update Orcamento o set o.status = com.wattron.model.StatusOrcamento.EXPIRADO, o.reservaExpiraEm = null where o.status = com.wattron.model.StatusOrcamento.PENDENTE and o.reservaExpiraEm <= :agora")
+    int expirarReservas(@Param("agora") java.time.LocalDateTime agora);
 }
