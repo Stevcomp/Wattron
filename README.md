@@ -1,46 +1,47 @@
-# WATTRON ⚙️
+# Wattron
 
-WATTRON é um projeto acadêmico desenvolvido em equipe. Trata-se de um sistema web para uma empresa especializada na venda de peças de mecatrônica industrial. A plataforma foi projetada para conectar clientes e a empresa, oferecendo gerenciamento de equipamentos, orçamentos e contratos.
+Projeto acadêmico desenvolvido em equipe para apoiar uma empresa de equipamentos de mecatrônica industrial. O produto conecta clientes e equipe administrativa em jornadas de catálogo, orçamentos, contratos e suporte. Os créditos e a implementação original em PHP foram preservados nas pastas `ADMINISTRADOR/`, `CLIENTE/`, `GLOBAIS/` e `PARTES/` enquanto a migração incremental para Java avança.
 
-## 🚀 Funcionalidades
+## Estado da migração
 
-- **Área do Cliente (`/CLIENTE`)**: Painel de controle (dashboard), gerenciamento de perfil, acompanhamento de contratos e acionamento de suporte.
-- **Área do Administrador (`/ADMINISTRADOR`)**: Interface para gerenciamento de fluxo da empresa.
-- **Sistema Comercial (`/GLOBAIS`)**: 
-  - Criação e acompanhamento de orçamentos.
-  - Processamento de pagamentos.
-  - Exibição de catálogo de máquinas.
-- **Autenticação**: Sistema de login para controle de acesso seguro ao sistema.
+A aplicação Java usa Java 21, Spring Boot, Spring MVC, Thymeleaf, Spring Data JPA, Spring Security e MySQL. A estrutura atual tem entidades de usuário, cliente, endereço, categoria e equipamento, repositórios, autenticação por sessão e a primeira versão do catálogo público. O esquema de referência e dados demonstrativos ficam em `Wattron.sql`; o Hibernate valida o esquema existente em vez de alterá-lo automaticamente.
 
-## 🛠️ Tecnologias Utilizadas
+Fluxo disponível: navegador → `CatalogoController` → `EquipamentoRepository`/`CategoriaRepository` → MySQL → modelos Thymeleaf. Cadastro e autenticação já têm serviço, DTO validável e `UserDetailsService`; as áreas de orçamento, pagamento, contrato, suporte e manutenção ainda estão em migração.
 
-- **Backend**: PHP
-- **Frontend**: HTML5, CSS3
-- **Banco de Dados**: MySQL (conexões gerenciadas via `conexao.php`)
+## Requisitos
 
-## 📁 Estrutura do Projeto
+- JDK 21
+- MySQL 8 compatível com o esquema em `Wattron.sql`
+- Maven Wrapper incluído
 
-O projeto está organizado nas seguintes pastas principais:
-- `ADMINISTRADOR/`: Páginas e lógicas restritas aos administradores do sistema.
-- `CLIENTE/`: Interface e painel de uso exclusivo dos clientes (dashboard, perfil, suporte, contratos).
-- `GLOBAIS/`: Arquivos essenciais do sistema, como tela inicial (homepage), tela de login, cadastro, orçamentos e estilos CSS globais.
-- `PARTES/`: Componentes reutilizáveis da interface gráfica.
+Crie o banco e carregue o esquema/dados de demonstração:
 
-## 💻 Como Executar Localmente
+```sql
+SOURCE Wattron.sql;
+```
 
-Para rodar este projeto na sua máquina, você precisará de um ambiente de desenvolvimento local como o **XAMPP**, **WAMP**, ou **Laragon**.
+Configure `WATTRON_DB_URL`, `WATTRON_DB_USER` e `WATTRON_DB_PASSWORD` no ambiente. Os valores padrão apontam para um MySQL local e não incluem senha. Não use credenciais reais no repositório. Para executar:
 
-1. Inicie os módulos **Apache** e **MySQL** no seu servidor local.
-2. Clone o repositório dentro do diretório público do seu servidor (ex: pasta `htdocs` no XAMPP ou `www` no WAMP):
-   ```bash
-   git clone https://github.com/miglizz08/WATTRON.git
-   ```
-3. Acesse a pasta do banco de dados (se houver um arquivo `.sql` exportado) e importe no seu gerenciador do MySQL (como phpMyAdmin).
-4. Verifique e ajuste as credenciais de acesso ao banco de dados no arquivo `/GLOBAIS/conexao.php`.
-5. Acesse o projeto através do navegador:
-   ```
-   http://localhost/WATTRON/GLOBAIS/homepage.php
-   ```
+```powershell
+./mvnw.cmd spring-boot:run
+```
 
-## 🎓 Sobre o Projeto
-Este repositório contém o código-fonte de um trabalho acadêmico. Ele demonstra a aplicação prática de desenvolvimento web full-stack focado em regras de negócio para a indústria de mecatrônica.
+A aplicação fica em `http://localhost:8080`. O SQL não cria uma senha administrativa padrão; crie a conta inicial por um processo controlado e grave apenas um hash BCrypt em `usuarios.senha_hash`.
+
+## Compilar e testar
+
+```powershell
+./mvnw.cmd test
+./mvnw.cmd package
+```
+
+Os testes atuais cobrem cálculos de diárias, frete, subtotal e período inválido. O banco MySQL deve estar disponível para validar o esquema e iniciar a aplicação.
+
+## Próximas frentes
+
+1. Completar cadastro, área do cliente e autorização por propriedade dos dados.
+2. Implementar orçamento com snapshot de preços e disponibilidade transacional.
+3. Implementar administração, contratos, pagamentos simulados, manutenção e suporte.
+4. Ampliar testes web/integrados e documentação operacional.
+
+As telas PHP continuam recuperáveis e executáveis no ambiente legado; a migração é incremental para permitir comparação e preservar o trabalho da equipe original.

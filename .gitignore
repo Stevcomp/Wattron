@@ -1,0 +1,10 @@
+AGENTS.md
+/target/
+/.mvn/wrapper/dists/
+/.env
+/.idea/
+/.vscode/
+*.iml
+*.log
+/uploads/
+/.tools/
