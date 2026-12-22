@@ -52,6 +52,8 @@ Retirada presencial tem frete zero. Na entrega, a distância informada é uma es
 
 Para criar o primeiro administrador, configure em conjunto `WATTRON_BOOTSTRAP_ADMIN_NAME`, `WATTRON_BOOTSTRAP_ADMIN_EMAIL` e `WATTRON_BOOTSTRAP_ADMIN_PASSWORD` antes da primeira inicialização. Use senha forte com pelo menos 16 caracteres. O bootstrap é criado uma única vez e a senha é armazenada com BCrypt. Depois, remova as três variáveis da sessão de execução. O projeto não inclui senha administrativa fixa.
 
+Após a autenticação, contas com perfil `ADMINISTRADOR` seguem para `/admin`; contas `CLIENTE` seguem para `/cliente`. O cadastro público sempre cria clientes e não oferece promoção de perfil.
+
 Clientes podem criar sua própria conta em `/cadastro` e entrar em `/login`. A aplicação exige um endereço cadastrado para solicitar um orçamento.
 
 ## Executar

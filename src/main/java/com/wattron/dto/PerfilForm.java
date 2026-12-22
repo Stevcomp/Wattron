@@ -8,7 +8,7 @@ public class PerfilForm {
     @NotBlank @Size(max=120) private String nome;
     @NotBlank @Email @Size(max=254) private String email;
     private String senhaAtual;
-    @Size(min=10,max=72) private String novaSenha;
+    @Size(max=72) private String novaSenha;
     public String getNome(){return nome;} public void setNome(String v){nome=v;}
     public String getEmail(){return email;} public void setEmail(String v){email=v;}
     public String getSenhaAtual(){return senhaAtual;} public void setSenhaAtual(String v){senhaAtual=v;}

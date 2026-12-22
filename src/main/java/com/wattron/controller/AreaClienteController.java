@@ -8,6 +8,11 @@ import com.wattron.repository.ClienteRepository;
 import com.wattron.repository.EnderecoRepository;
 import jakarta.validation.Valid;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.context.SecurityContextRepository;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -20,11 +25,14 @@ public class AreaClienteController {
     private final ClienteRepository clientes;
     private final EnderecoRepository enderecos;
     private final PerfilClienteService perfilService;
+    private final SecurityContextRepository securityContextRepository;
 
-    public AreaClienteController(ClienteRepository clientes, EnderecoRepository enderecos, PerfilClienteService perfilService) {
+    public AreaClienteController(ClienteRepository clientes, EnderecoRepository enderecos, PerfilClienteService perfilService,
+                                 SecurityContextRepository securityContextRepository) {
         this.clientes = clientes;
         this.enderecos = enderecos;
         this.perfilService = perfilService;
+        this.securityContextRepository = securityContextRepository;
     }
 
     @org.springframework.web.bind.annotation.GetMapping("/cliente/perfil")
@@ -35,9 +43,19 @@ public class AreaClienteController {
     }
 
     @PostMapping("/cliente/perfil")
-    public String salvarPerfil(@Valid @ModelAttribute("form") PerfilForm form, BindingResult result, Authentication auth, Model model) {
+    public String salvarPerfil(@Valid @ModelAttribute("form") PerfilForm form, BindingResult result, Authentication auth,
+                               Model model, HttpServletRequest request, HttpServletResponse response) {
         if(result.hasErrors()){model.addAttribute("erro", "Revise os campos informados."); return "cliente/perfil";}
-        try { perfilService.atualizar(auth.getName(),form); return "redirect:/cliente/perfil?salvo"; }
+        try {
+            perfilService.atualizar(auth.getName(), form);
+            String emailAtualizado = form.getEmail().trim().toLowerCase(java.util.Locale.ROOT);
+            var novaAutenticacao = UsernamePasswordAuthenticationToken.authenticated(emailAtualizado, null, auth.getAuthorities());
+            var contexto = SecurityContextHolder.createEmptyContext();
+            contexto.setAuthentication(novaAutenticacao);
+            SecurityContextHolder.setContext(contexto);
+            securityContextRepository.saveContext(contexto, request, response);
+            return "redirect:/cliente/perfil?salvo";
+        }
         catch(IllegalArgumentException e){model.addAttribute("erro",e.getMessage()); return "cliente/perfil";}
     }
 

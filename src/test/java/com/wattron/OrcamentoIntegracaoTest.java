@@ -83,6 +83,7 @@ class OrcamentoIntegracaoTest {
     @Autowired private AdminManutencaoService adminManutencao;
     @Autowired private AdminUsuarioService adminUsuarios;
     @Autowired private UsuarioDetailsService usuarioDetails;
+    @Autowired private org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
     @Autowired private ChamadoRepository chamados;
     @Autowired private ContratoRepository contratos;
     @Autowired private PagamentoRepository pagamentos;
@@ -112,6 +113,22 @@ class OrcamentoIntegracaoTest {
                 "Máquina para demonstração", new BigDecimal("100.00"), 2));
     }
 
+    @Test
+    void paginacaoDoCatalogoMantemSomenteOsResultadosDaPagina() throws Exception {
+        var categoria = equipamento.getCategoria();
+        for (int i = 0; i < 10; i++) {
+            equipamentos.save(new Equipamento(categoria, "Equipamento extra " + i, "Demo", "EX-" + i,
+                    "Equipamento de teste", new BigDecimal("100.00"), 1));
+        }
+
+        var resultado = mvc.perform(get("/catalogo").param("pagina", "1"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("public/catalogo"))
+                .andReturn();
+
+        assertEquals(11, resultado.getModelAndView().getModel().get("totalResultados"));
+        assertEquals(2, ((java.util.List<?>) resultado.getModelAndView().getModel().get("equipamentos")).size());
+    }
     @Test
     void consultaDisponibilidadeELancaReservaAoCriarOrcamento() {
         var inicio = LocalDate.now().plusDays(1);
@@ -377,6 +394,66 @@ class OrcamentoIntegracaoTest {
         assertEquals(2, equipamentos.calcularDisponibilidade(equipamento.getId(), form.getDataInicio(), form.getDataFim()));
     }
 
+    @Test
+    void loginRealDirecionaCadaPerfilEAtualizaSessaoAposAlterarEmail() throws Exception {
+        String senha = "senha-de-teste-segura-123";
+        usuarios.save(new Usuario("Admin de teste", "admin-login@example.com", passwordEncoder.encode(senha), Perfil.ADMINISTRADOR));
+        usuarios.save(new Usuario("Cliente de teste", "cliente-login@example.com", passwordEncoder.encode(senha), Perfil.CLIENTE));
+
+        var loginAdmin = mvc.perform(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders
+                        .formLogin("/login").user("username", "admin-login@example.com").password(senha))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl("/admin"))
+                .andReturn();
+        mvc.perform(get("/admin").session((org.springframework.mock.web.MockHttpSession) loginAdmin.getRequest().getSession(false)))
+                .andExpect(status().isOk()).andExpect(view().name("admin/inicio"));
+
+        var loginCliente = mvc.perform(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders
+                        .formLogin("/login").user("username", "cliente-login@example.com").password(senha))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl("/cliente"))
+                .andReturn();
+        var sessaoCliente = (org.springframework.mock.web.MockHttpSession) loginCliente.getRequest().getSession(false);
+        mvc.perform(get("/admin").session(sessaoCliente)).andExpect(status().isForbidden());
+        mvc.perform(post("/cliente/perfil").session(sessaoCliente).with(csrf())
+                        .param("nome", "Cliente atualizado")
+                        .param("email", "cliente-atualizado@example.com")
+                        .param("senhaAtual", "")
+                        .param("novaSenha", ""))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl("/cliente/perfil?salvo"));
+        mvc.perform(get("/cliente").session(sessaoCliente))
+                .andExpect(status().isOk()).andExpect(view().name("cliente/inicio"));
+        assertEquals("cliente-atualizado@example.com", usuarios.findByEmailIgnoreCase("cliente-atualizado@example.com").orElseThrow().getEmail());
+    }
+    @Test
+    void administradorPodeRecusarOrcamentoPendenteELiberarReserva() throws Exception {
+        var inicio = LocalDate.now().plusDays(2);
+        var form = new SolicitacaoOrcamentoForm();
+        form.setEquipamentoId(equipamento.getId());
+        form.setEnderecoId(endereco.getId());
+        form.setDataInicio(inicio);
+        form.setDataFim(inicio.plusDays(1));
+        form.setQuantidade(1);
+        var orcamento = solicitacoes.solicitar("cliente@example.com", form);
+        assertEquals(1, equipamentos.calcularDisponibilidade(equipamento.getId(), inicio, inicio.plusDays(1)));
+
+        mvc.perform(get("/admin/orcamentos").with(user("admin@example.com").roles("ADMINISTRADOR")))
+                .andExpect(status().isOk()).andExpect(view().name("admin/orcamentos"))
+                .andExpect(content().string(containsString("Recusar orçamento")));
+
+        mvc.perform(post("/admin/orcamentos/{id}/recusar", orcamento.getId())
+                        .with(user("admin@example.com").roles("ADMINISTRADOR"))
+                        .with(csrf()).param("motivo", "Período não disponível"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl("/admin/orcamentos?recusado"));
+
+        entityManager.flush();
+        entityManager.clear();
+        assertEquals(com.wattron.model.StatusOrcamento.RECUSADO,
+                orcamentos.findById(orcamento.getId()).orElseThrow().getStatus());
+        assertEquals(2, equipamentos.calcularDisponibilidade(equipamento.getId(), inicio, inicio.plusDays(1)));
+    }
     @Test
     void painelAdminGerenciaPerfisESuspensaoSemBloquearUltimoAdministrador() throws Exception {
         var admin = usuarios.save(new Usuario("Admin Principal", "admin@example.com", "hash", Perfil.ADMINISTRADOR));

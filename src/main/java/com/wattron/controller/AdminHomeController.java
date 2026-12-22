@@ -44,6 +44,7 @@ public class AdminHomeController {
         model.addAttribute("totalOrcamentos", orcamentos.count());
         model.addAttribute("orcamentosPendentes", orcamentos.countByStatus(com.wattron.model.StatusOrcamento.PENDENTE));
         model.addAttribute("totalContratos", contratos.count());
+        model.addAttribute("devolucoesPendentes", locacoes.countByStatusIn(java.util.List.of(com.wattron.model.StatusLocacao.DEVOLUCAO_SOLICITADA)));
         model.addAttribute("totalManutencoes", manutencoes.count());
         model.addAttribute("totalPagamentos", pagamentos.count());
         var receita=pagamentos.receitaConfirmada(); var pendente=pagamentos.totalPendente(); long contratosPagos=pagamentos.contratosPagos();
@@ -51,7 +52,7 @@ public class AdminHomeController {
         model.addAttribute("ticketMedio",contratosPagos==0?java.math.BigDecimal.ZERO:receita.divide(java.math.BigDecimal.valueOf(contratosPagos),2,java.math.RoundingMode.HALF_UP));
         model.addAttribute("receitaMes",pagamentos.receitaEntre(hoje.withDayOfMonth(1).atStartOfDay(),hoje.withDayOfMonth(1).plusMonths(1).atStartOfDay()));
         model.addAttribute("locacoesAtivas",locacoes.countByStatusIn(statusLocacaoAtiva));
-        model.addAttribute("devolucoesPendentes",locacoes.countByStatusIn(java.util.List.of(com.wattron.model.StatusLocacao.DEVOLUCAO_SOLICITADA)));
+
         model.addAttribute("manutencoesAtivas",manutencoes.countByStatusIn(java.util.List.of(com.wattron.model.StatusManutencao.AGENDADA,com.wattron.model.StatusManutencao.EM_ANDAMENTO)));
         var inicioSeis=hoje.withDayOfMonth(1).minusMonths(5).atStartOfDay();
         var porMes=pagamentos.receitaMensal(inicioSeis).stream().collect(java.util.stream.Collectors.toMap(row->((Number)row[0]).intValue()+"-"+((Number)row[1]).intValue(),row->(java.math.BigDecimal)row[2]));

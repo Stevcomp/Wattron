@@ -56,8 +56,8 @@ public class CatalogoController {
         }
         int totalPaginas=Math.max(1,(lista.size()+8)/9); int paginaAtual=Math.max(0,Math.min(pagina,totalPaginas-1));
         model.addAttribute("totalPaginas",totalPaginas); model.addAttribute("pagina",paginaAtual);
-        model.addAttribute("equipamentos",lista.stream().skip((long)paginaAtual*9).limit(9).toList());
-        model.addAttribute("equipamentos", lista);
+        model.addAttribute("equipamentos", lista.stream().skip((long) paginaAtual * 9).limit(9).toList());
+        model.addAttribute("totalResultados", lista.size());
         model.addAttribute("categorias", categorias.findAllByAtivaTrueOrderByNomeAsc());
         model.addAttribute("categoriaSelecionada", categoria == null ? "" : categoria);
         model.addAttribute("busca", busca == null ? "" : busca);
