@@ -5,15 +5,15 @@
   const FREIGHT_PER_KM = 6.75;
   const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
   const equipment = [
-    { id: 'trt-65', name: 'Trator de esteiras', brand: 'Wattron Pro', model: 'DE-65', category: 'Terraplanagem', daily: 1250, total: 3, available: 2, type: 'excavator', image: 'images/equipamento-trator.png', detail: 'Tração e estabilidade para movimentação de solo em obras de médio e grande porte.', specs: [['Potência', '165 hp'], ['Peso operacional', '20,1 t'], ['Largura da lâmina', '3,2 m']] },
+    { id: 'trt-65', name: 'Trator de esteiras', brand: 'Wattron Pro', model: 'DE-65', category: 'Terraplanagem', daily: 1250, total: 3, available: 2, type: 'excavator', image: 'images/equipamento-trator.jpg', detail: 'Tração e estabilidade para movimentação de solo em obras de médio e grande porte.', specs: [['Potência', '165 hp'], ['Peso operacional', '20,1 t'], ['Largura da lâmina', '3,2 m']] },
     { id: 'emp-25', name: 'Empilhadeira elétrica', brand: 'Wattron Move', model: 'EM-25', category: 'Movimentação de cargas', daily: 430, total: 4, available: 4, type: 'forklift', detail: 'Movimentação eficiente de cargas em ambientes industriais e centros de distribuição.', specs: [['Capacidade', '2.500 kg'], ['Elevação máxima', '4,8 m'], ['Alimentação', 'Elétrica']] },
     { id: 'per-80', name: 'Perfuratriz industrial', brand: 'Wattron Drill', model: 'PF-80', category: 'Perfuração', daily: 890, total: 2, available: 1, type: 'drill', detail: 'Perfuração precisa para aplicações industriais com operação estável e segura.', specs: [['Potência', '80 kW'], ['Profundidade', 'Até 18 m'], ['Aplicação', 'Industrial']] }
   ];
-  equipment[2].image = 'images/perfuratriz.png';
+  equipment[2].image = 'images/perfuratriz.jpg';
   equipment.push(
-    { id: 'exc-210', name: 'Escavadeira hidr\u00E1ulica', brand: 'Wattron Pro', model: 'EX-210', category: 'Terraplanagem', daily: 1180, total: 2, available: 2, type: 'excavator', image: 'images/escavadeira.png', detail: 'Escavação e movimentação de solo com precisão para canteiros de obras.', specs: [['Potência', '158 hp'], ['Peso operacional', '21 t'], ['Capacidade da caçamba', '0,9 m³']] },
-    { id: 'car-380', name: 'P\u00E1 carregadeira', brand: 'Wattron Move', model: 'WA-380', category: 'Movimentação de cargas', daily: 680, total: 3, available: 2, type: 'forklift', image: 'images/carregadeira.png', detail: 'Pá carregadeira para movimentação de materiais em operações industriais.', specs: [['Capacidade', '3.000 kg'], ['Potência', '180 hp'], ['Aplicação', 'Movimentação']] },
-    { id: 'prs-60', name: 'Prensa hidr\u00E1ulica', brand: 'Wattron Force', model: 'PH-60', category: 'Prensagem', daily: 540, total: 2, available: 2, type: 'drill', image: 'images/prensa.png', detail: 'Equipamento demonstrativo para conformação e operações de prensagem.', specs: [['Força nominal', '200 t'], ['Curso', '500 mm'], ['Comando', 'Bimanual']] }
+    { id: 'exc-210', name: 'Escavadeira hidr\u00E1ulica', brand: 'Wattron Pro', model: 'EX-210', category: 'Terraplanagem', daily: 1180, total: 2, available: 2, type: 'excavator', image: 'images/escavadeira.jpg', detail: 'Escavação e movimentação de solo com precisão para canteiros de obras.', specs: [['Potência', '158 hp'], ['Peso operacional', '21 t'], ['Capacidade da caçamba', '0,9 m³']] },
+    { id: 'car-380', name: 'P\u00E1 carregadeira', brand: 'Wattron Move', model: 'WA-380', category: 'Movimentação de cargas', daily: 680, total: 3, available: 2, type: 'forklift', image: 'images/carregadeira.jpg', detail: 'Pá carregadeira para movimentação de materiais em operações industriais.', specs: [['Capacidade', '3.000 kg'], ['Potência', '180 hp'], ['Aplicação', 'Movimentação']] },
+    { id: 'prs-60', name: 'Prensa hidr\u00E1ulica', brand: 'Wattron Force', model: 'PH-60', category: 'Prensagem', daily: 540, total: 2, available: 2, type: 'drill', image: 'images/prensa.jpg', detail: 'Equipamento demonstrativo para conformação e operações de prensagem.', specs: [['Força nominal', '200 t'], ['Curso', '500 mm'], ['Comando', 'Bimanual']] }
   );
   equipment.push(
     { id: 'rt-90', name: 'Retroescavadeira', brand: 'Wattron Pro', model: 'RT-90', category: 'Terraplanagem', daily: 780, total: 3, available: 2, type: 'excavator', detail: 'Braço traseiro e concha frontal para abertura de valas, carregamento e serviços urbanos.', specs: [['Tração', '4x4'], ['Caçamba', '1,0 m³'], ['Escavação', '4,2 m']] },
@@ -28,7 +28,17 @@
     { id: 'ms-350', name: 'Máquina de solda', brand: 'Wattron Force', model: 'MS-350', category: 'Equipamentos industriais', daily: 130, total: 4, available: 3, type: 'machine', detail: 'Fonte inversora trifásica para trabalhos de soldagem industrial.', specs: [['Corrente', '350 A'], ['Ciclo', '60%'], ['Alimentação', 'Trifásica']] },
     { id: 'rc-12', name: 'Rolo compactador', brand: 'Wattron Road', model: 'RC-12', category: 'Compactação', daily: 620, total: 2, available: 1, type: 'machine', detail: 'Rolo tandem vibratório para base, estacionamentos e acessos.', specs: [['Largura', '1.200 mm'], ['Peso', '1,2 t'], ['Vibração', 'Dupla frequência']] },
     { id: 'pv-90', name: 'Placa vibratória', brand: 'Wattron Road', model: 'PV-90', category: 'Compactação', daily: 160, total: 5, available: 4, type: 'machine', detail: 'Compactação reversível de valas, calçadas e áreas confinadas.', specs: [['Força', '90 kN'], ['Peso', '90 kg'], ['Base', 'Reversível']] }
-  ); const initialState = {
+  );
+  const imageById = {
+    'trt-65':'trator-esteiras.jpg','emp-25':'empilhadeira-eletrica.jpg','per-80':'perfuratriz-industrial.jpg',
+    'exc-210':'escavadeira-hidraulica.jpg','car-380':'pa-carregadeira.jpg','prs-60':'prensa-hidraulica.jpg',
+    'rt-90':'retroescavadeira.jpg','ec-30':'empilhadeira-combustao.jpg','pe-12':'plataforma-elevatoria.jpg',
+    'tp-20':'transpaleteira-eletrica.jpg','md-45':'martelete-demolidor.jpg','ps-52':'perfurador-de-solo.jpg',
+    'gd-75':'gerador-diesel.jpg','gp-08':'gerador-portatil.jpg','ci-30':'compressor-industrial.jpg',
+    'ms-350':'maquina-de-solda.jpg','rc-12':'rolo-compactador.jpg','pv-90':'placa-vibratoria.jpg'
+  };
+  equipment.forEach(item => { item.image = `images/equipamentos/${imageById[item.id]}`; });
+  const initialState = {
     quotes: [
       { id: 'ORC-DEMO-031', equipmentId: 'emp-25', quantity: 1, start: '2026-12-21', end: '2026-12-23', days: 3, delivery: false, distance: 0, total: 1290, status: 'Aguardando análise' },
       { id: 'ORC-DEMO-028', equipmentId: 'per-80', quantity: 1, start: '2026-12-12', end: '2026-12-13', days: 2, delivery: true, distance: 8, total: 1834, status: 'Aprovado' }

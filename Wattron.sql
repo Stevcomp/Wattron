@@ -262,6 +262,12 @@ AND NOT EXISTS (SELECT 1 FROM equipamentos e WHERE e.modelo = 'CI-30');
 
 
 
+
+
+
+
+
+
 -- Adiciona categorias e equipamentos demonstrativos sem apagar dados.
 -- Idempotente: categorias usam slug único e equipamentos usam modelo único.
 USE wattron;
@@ -271,11 +277,40 @@ INSERT INTO categorias (nome, slug, descricao) VALUES
  ('Compactação','compactacao','Equipamentos para compactar solo e pavimentos em diferentes frentes de obra.')
 ON DUPLICATE KEY UPDATE descricao=VALUES(descricao);
 
-UPDATE equipamentos SET imagem_url='/images/equipamentos/escavadeira-hidraulica.png' WHERE modelo='EX-200' AND (imagem_url IS NULL OR imagem_url='');
-UPDATE equipamentos SET imagem_url='/images/equipamentos/perfuratriz-industrial.png' WHERE modelo='PF-80' AND (imagem_url IS NULL OR imagem_url='');
-UPDATE equipamentos SET imagem_url='/images/equipamentos/prensa-hidraulica.png' WHERE modelo='PH-60' AND (imagem_url IS NULL OR imagem_url='');
-UPDATE equipamentos SET imagem_url='/images/equipamentos/pa-carregadeira.png' WHERE modelo='PC-180' AND (imagem_url IS NULL OR imagem_url='');
-UPDATE equipamentos SET imagem_url='/images/equipamentos/trator-esteiras.png' WHERE modelo='TE-140' AND (imagem_url IS NULL OR imagem_url='');
+UPDATE equipamentos SET imagem_url='/images/equipamentos/escavadeira-hidraulica.jpg' WHERE modelo='EX-200';
+UPDATE equipamentos SET imagem_url='/images/equipamentos/perfuratriz-industrial.jpg' WHERE modelo='PF-80';
+UPDATE equipamentos SET imagem_url='/images/equipamentos/empilhadeira-eletrica.jpg' WHERE modelo='EM-25';
+UPDATE equipamentos SET imagem_url='/images/equipamentos/prensa-hidraulica.jpg' WHERE modelo='PH-60';
+UPDATE equipamentos SET imagem_url='/images/equipamentos/compressor-industrial.jpg' WHERE modelo='CI-30';
+UPDATE equipamentos SET imagem_url='/images/equipamentos/pa-carregadeira.jpg' WHERE modelo='PC-180';
+UPDATE equipamentos SET imagem_url='/images/equipamentos/trator-esteiras.jpg' WHERE modelo='TE-140';
+UPDATE equipamentos SET imagem_url='/images/equipamentos/retroescavadeira.jpg' WHERE modelo='RT-90';
+UPDATE equipamentos SET imagem_url='/images/equipamentos/empilhadeira-combustao.jpg' WHERE modelo='EC-30';
+UPDATE equipamentos SET imagem_url='/images/equipamentos/plataforma-elevatoria.jpg' WHERE modelo='PE-12';
+UPDATE equipamentos SET imagem_url='/images/equipamentos/transpaleteira-eletrica.jpg' WHERE modelo='TP-20';
+UPDATE equipamentos SET imagem_url='/images/equipamentos/martelete-demolidor.jpg' WHERE modelo='MD-45';
+UPDATE equipamentos SET imagem_url='/images/equipamentos/perfurador-de-solo.jpg' WHERE modelo='PS-52';
+UPDATE equipamentos SET imagem_url='/images/equipamentos/gerador-diesel.jpg' WHERE modelo='GD-75';
+UPDATE equipamentos SET imagem_url='/images/equipamentos/gerador-portatil.jpg' WHERE modelo='GP-08';
+UPDATE equipamentos SET imagem_url='/images/equipamentos/maquina-de-solda.jpg' WHERE modelo='MS-350';
+UPDATE equipamentos SET imagem_url='/images/equipamentos/rolo-compactador.jpg' WHERE modelo='RC-12';
+UPDATE equipamentos SET imagem_url='/images/equipamentos/placa-vibratoria.jpg' WHERE modelo='PV-90';
+
+UPDATE equipamentos SET nome='Retroescavadeira', descricao='Retroescavadeira demonstrativa com caçamba frontal e braço traseiro para valas, carregamento e serviços urbanos.' WHERE modelo='RT-90';
+UPDATE equipamentos SET nome='Pá carregadeira', descricao='Pá carregadeira articulada para movimentação de agregados, alimentação de britadores e limpeza de pátios.' WHERE modelo='PC-180';
+UPDATE equipamentos SET nome='Trator de esteiras', descricao='Trator de esteiras com lâmina frontal para nivelamento, abertura de acessos e empurramento de solo.' WHERE modelo='TE-140';
+UPDATE equipamentos SET nome='Empilhadeira a combustão', descricao='Empilhadeira contrabalançada para carga e descarga em áreas externas e pátios industriais.' WHERE modelo='EC-30';
+UPDATE equipamentos SET nome='Plataforma elevatória', descricao='Plataforma articulada para acesso de equipes a pontos elevados em instalações e manutenção.' WHERE modelo='PE-12';
+UPDATE equipamentos SET nome='Transpaleteira elétrica', descricao='Transpaleteira elétrica compacta para deslocamento horizontal de paletes em armazéns.' WHERE modelo='TP-20';
+UPDATE equipamentos SET nome='Martelete demolidor', descricao='Martelete eletropneumático de alta energia para demolição localizada de concreto e alvenaria.' WHERE modelo='MD-45';
+UPDATE equipamentos SET nome='Perfurador de solo', descricao='Perfurador portátil para furos de fundação, cercamento e instalação de postes em solo.' WHERE modelo='PS-52';
+UPDATE equipamentos SET nome='Gerador a diesel', descricao='Grupo gerador silenciado para alimentação temporária de ferramentas, iluminação e estruturas de obra.' WHERE modelo='GD-75';
+UPDATE equipamentos SET nome='Gerador portátil', descricao='Gerador portátil para cargas leves, apoio de campo e operações em locais sem rede elétrica.' WHERE modelo='GP-08';
+UPDATE equipamentos SET nome='Compressor industrial', descricao='Compressor industrial para linhas pneumáticas, oficinas e manutenção de equipamentos.' WHERE modelo='CI-30';
+UPDATE equipamentos SET nome='Prensa hidráulica', descricao='Prensa hidráulica demonstrativa para operações industriais de conformação e montagem.' WHERE modelo='PH-60';
+UPDATE equipamentos SET nome='Máquina de solda', descricao='Fonte inversora trifásica para trabalhos de soldagem e reparo em estruturas industriais.' WHERE modelo='MS-350';
+UPDATE equipamentos SET nome='Rolo compactador', descricao='Rolo vibratório tandem para compactação de camadas de base, estacionamentos e vias de acesso.' WHERE modelo='RC-12';
+UPDATE equipamentos SET nome='Placa vibratória', descricao='Placa reversível para compactação de valas, calçadas e áreas confinadas com controle de deslocamento.' WHERE modelo='PV-90';
 
 INSERT INTO equipamentos (categoria_id,nome,marca,modelo,descricao,valor_diaria,quantidade_total)
 SELECT c.id,p.nome,'Wattron Demo',p.modelo,p.descricao,p.preco,p.qtd FROM categorias c JOIN (
