@@ -26,6 +26,8 @@ A aplicação é um monólito organizado por responsabilidades. Uma ação perco
 
 O Hibernate usa `spring.jpa.hibernate.ddl-auto=validate`: o esquema existente é validado na inicialização e não é criado ou alterado automaticamente. Dados de clientes e administração não são inseridos pelo SQL.
 
+Para atualizar uma instalação existente sem apagar registros, execute `catalogo-incremental.sql` no banco `wattron`. O script é idempotente, preserva os produtos existentes e adiciona os novos equipamentos e categorias demonstrativos. As fotografias disponíveis ficam em `src/main/resources/static/images/equipamentos/`; produtos sem fotografia cadastrada exibem o fallback visual.
+
 Exemplo para importar pelo cliente MySQL, após confirmar que a instância de destino é a instalação de desenvolvimento:
 
 ```shell
