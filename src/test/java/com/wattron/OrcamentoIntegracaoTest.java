@@ -130,6 +130,42 @@ class OrcamentoIntegracaoTest {
         assertEquals(2, ((java.util.List<?>) resultado.getModelAndView().getModel().get("equipamentos")).size());
     }
     @Test
+    void disponibilidadeSubtraiUmaUnicaVezLocacoesReservasEManutencoes() {
+        var equipamentoDez = equipamentos.save(new Equipamento(equipamento.getCategoria(), "Plataforma 10", "Demo", "PL-10",
+                "Teste de disponibilidade", new BigDecimal("100.00"), 10));
+        var inicio = LocalDate.now();
+        var fim = inicio.plusDays(2);
+
+        var formAluguel = new SolicitacaoOrcamentoForm();
+        formAluguel.setEquipamentoId(equipamentoDez.getId());
+        formAluguel.setEnderecoId(endereco.getId());
+        formAluguel.setDataInicio(inicio);
+        formAluguel.setDataFim(fim);
+        formAluguel.setQuantidade(3);
+        var orcamentoAluguel = solicitacoes.solicitar("cliente@example.com", formAluguel);
+        var contrato = contratoService.aprovarOrcamento(orcamentoAluguel.getId());
+        pagamentoService.pagar("cliente@example.com", contrato.getId(), MetodoPagamento.PIX_SIMULADO);
+        contratoService.iniciar(contrato.getId());
+
+        var formReserva = new SolicitacaoOrcamentoForm();
+        formReserva.setEquipamentoId(equipamentoDez.getId());
+        formReserva.setEnderecoId(endereco.getId());
+        formReserva.setDataInicio(inicio);
+        formReserva.setDataFim(fim);
+        formReserva.setQuantidade(2);
+        solicitacoes.solicitar("cliente@example.com", formReserva);
+
+        var formManutencao = new ManutencaoForm();
+        formManutencao.setEquipamentoId(equipamentoDez.getId());
+        formManutencao.setQuantidade(1);
+        formManutencao.setMotivo("Revisão preventiva");
+        formManutencao.setInicio(inicio);
+        formManutencao.setPrevisaoFim(fim);
+        adminManutencao.agendar(formManutencao);
+
+        assertEquals(4, equipamentos.calcularDisponibilidade(equipamentoDez.getId(), inicio, fim));
+    }
+    @Test
     void consultaDisponibilidadeELancaReservaAoCriarOrcamento() {
         var inicio = LocalDate.now().plusDays(1);
         var fim = inicio.plusDays(1);
