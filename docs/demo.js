@@ -15,19 +15,13 @@
     { id: 'car-380', name: 'P\u00E1 carregadeira', brand: 'Wattron Move', model: 'WA-380', category: 'Movimentação de cargas', daily: 680, total: 3, available: 2, type: 'forklift', image: 'images/carregadeira.png', detail: 'Pá carregadeira para movimentação de materiais em operações industriais.', specs: [['Capacidade', '3.000 kg'], ['Potência', '180 hp'], ['Aplicação', 'Movimentação']] },
     { id: 'prs-60', name: 'Prensa hidr\u00E1ulica', brand: 'Wattron Force', model: 'PH-60', category: 'Prensagem', daily: 540, total: 2, available: 2, type: 'drill', image: 'images/prensa.png', detail: 'Equipamento demonstrativo para conformação e operações de prensagem.', specs: [['Força nominal', '200 t'], ['Curso', '500 mm'], ['Comando', 'Bimanual']] }
   );
-  equipment[2].image = 'images/perfuratriz.png';
-  equipment.push(
-    { id: 'exc-210', name: 'Escavadeira hidr\u00E1ulica', brand: 'Wattron Pro', model: 'EX-210', category: 'Terraplanagem', daily: 1180, total: 2, available: 2, type: 'excavator', image: 'images/escavadeira.png', detail: 'Escavação e movimentação de solo com precisão para canteiros de obras.', specs: [['Potência', '158 hp'], ['Peso operacional', '21 t'], ['Capacidade da caçamba', '0,9 m³']] },
-    { id: 'car-380', name: 'P\u00E1 carregadeira', brand: 'Wattron Move', model: 'WA-380', category: 'Movimentação de cargas', daily: 680, total: 3, available: 2, type: 'forklift', image: 'images/carregadeira.png', detail: 'Pá carregadeira para movimentação de materiais em operações industriais.', specs: [['Capacidade', '3.000 kg'], ['Potência', '180 hp'], ['Aplicação', 'Movimentação']] },
-    { id: 'prs-60', name: 'Prensa hidr\u00E1ulica', brand: 'Wattron Force', model: 'PH-60', category: 'Prensagem', daily: 540, total: 2, available: 2, type: 'drill', image: 'images/prensa.png', detail: 'Equipamento demonstrativo para conformação e operações de prensagem.', specs: [['Força nominal', '200 t'], ['Curso', '500 mm'], ['Comando', 'Bimanual']] }
-  );
-  const initialState = {
+ const initialState = {
     quotes: [
       { id: 'ORC-DEMO-031', equipmentId: 'emp-25', quantity: 1, start: '2026-12-21', end: '2026-12-23', days: 3, delivery: false, distance: 0, total: 1290, status: 'Aguardando análise' },
       { id: 'ORC-DEMO-028', equipmentId: 'per-80', quantity: 1, start: '2026-12-12', end: '2026-12-13', days: 2, delivery: true, distance: 8, total: 1834, status: 'Aprovado' }
     ],
     rentals: [
-      { id: 'LOC-DEMO-014', equipmentId: 'exc-200', quantity: 1, start: '2026-12-14', end: '2026-12-20', status: 'Em andamento', returnRequested: false, maintenance: false },
+      { id: 'LOC-DEMO-014', equipmentId: 'exc-210', quantity: 1, start: '2026-12-14', end: '2026-12-20', status: 'Em andamento', returnRequested: false, maintenance: false },
       { id: 'LOC-DEMO-011', equipmentId: 'car-380', quantity: 1, start: '2026-12-10', end: '2026-12-22', status: 'Em andamento', returnRequested: false, maintenance: false }
     ],
     maintenance: [{ id: 'MAN-DEMO-004', equipmentId: 'per-80', quantity: 1, status: 'Em andamento' }],
@@ -186,7 +180,7 @@
     if (!start || !end) return error('Informe as datas inicial e final do período.');
     const startDate = new Date(`${start}T12:00:00`), endDate = new Date(`${end}T12:00:00`);
     if (Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime()) || endDate < startDate) return error('O período informado é inválido. A data final deve ser igual ou posterior à inicial.');
-    if (delivery && (!Number.isFinite(distance) || distance < 0)) return error('A distância de entrega deve ser um número igual ou maior que zero.');
+    if (delivery && (el('#quote-distance').value.trim() === '' || !Number.isFinite(distance) || distance < 0)) return error('A distância de entrega deve ser um número igual ou maior que zero.');
     const days = Math.floor((endDate - startDate) / 86400000) + 1;
     if (!Number.isInteger(days) || days < 1) return error('O período deve conter pelo menos uma diária.');
     const subtotal = item.daily * quantity * days;
