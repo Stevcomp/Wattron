@@ -19,12 +19,13 @@ public class AdminHomeController {
     private final ManutencaoRepository manutencoes;
     private final PagamentoRepository pagamentos;
     private final com.wattron.repository.LocacaoRepository locacoes;
+    private final com.wattron.repository.ChamadoRepository chamados;
 
     public AdminHomeController(EquipamentoRepository equipamentos, ClienteRepository clientes,
                                OrcamentoRepository orcamentos, ContratoRepository contratos,
-                               ManutencaoRepository manutencoes, PagamentoRepository pagamentos, com.wattron.repository.LocacaoRepository locacoes) {
+                               ManutencaoRepository manutencoes, PagamentoRepository pagamentos, com.wattron.repository.LocacaoRepository locacoes, com.wattron.repository.ChamadoRepository chamados) {
         this.equipamentos = equipamentos; this.clientes = clientes; this.orcamentos = orcamentos;
-        this.contratos = contratos; this.manutencoes = manutencoes; this.pagamentos = pagamentos; this.locacoes=locacoes;
+        this.contratos = contratos; this.manutencoes = manutencoes; this.pagamentos = pagamentos; this.locacoes=locacoes; this.chamados=chamados;
     }
 
     @GetMapping("/admin")
@@ -44,6 +45,7 @@ public class AdminHomeController {
         model.addAttribute("totalOrcamentos", orcamentos.count());
         model.addAttribute("orcamentosPendentes", orcamentos.countByStatus(com.wattron.model.StatusOrcamento.PENDENTE));
         model.addAttribute("totalContratos", contratos.count());
+        model.addAttribute("operacoesRecentes", contratos.findAllByOrderByIdDesc().stream().limit(6).toList());
         model.addAttribute("devolucoesPendentes", locacoes.countByStatusIn(java.util.List.of(com.wattron.model.StatusLocacao.DEVOLUCAO_SOLICITADA)));
         model.addAttribute("totalManutencoes", manutencoes.count());
         model.addAttribute("totalPagamentos", pagamentos.count());
@@ -52,6 +54,8 @@ public class AdminHomeController {
         model.addAttribute("ticketMedio",contratosPagos==0?java.math.BigDecimal.ZERO:receita.divide(java.math.BigDecimal.valueOf(contratosPagos),2,java.math.RoundingMode.HALF_UP));
         model.addAttribute("receitaMes",pagamentos.receitaEntre(hoje.withDayOfMonth(1).atStartOfDay(),hoje.withDayOfMonth(1).plusMonths(1).atStartOfDay()));
         model.addAttribute("locacoesAtivas",locacoes.countByStatusIn(statusLocacaoAtiva));
+        model.addAttribute("locacoesAtrasadas",locacoes.countByStatusIn(java.util.List.of(com.wattron.model.StatusLocacao.ATRASADA)));
+        model.addAttribute("chamadosAbertos",chamados.findAllByOrderByIdDesc().stream().filter(c -> c.getStatus()==com.wattron.model.StatusChamado.ABERTO || c.getStatus()==com.wattron.model.StatusChamado.EM_ATENDIMENTO).count());
 
         model.addAttribute("manutencoesAtivas",manutencoes.countByStatusIn(java.util.List.of(com.wattron.model.StatusManutencao.AGENDADA,com.wattron.model.StatusManutencao.EM_ANDAMENTO)));
         var inicioSeis=hoje.withDayOfMonth(1).minusMonths(5).atStartOfDay();

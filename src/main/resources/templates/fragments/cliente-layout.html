@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+<aside class="client-sidebar" th:fragment="menu">
+ <button class="sidebar-toggle" type="button" data-sidebar-toggle aria-expanded="true" aria-label="Recolher menu">Recolher menu</button>
+ <a class="client-brand" th:href="@{/cliente}"><strong>WATTRON</strong><small>PORTAL DO CLIENTE</small></a>
+ <div class="client-identity"><span class="account-avatar" th:text="${#strings.substring(currentUser.name,0,1).toUpperCase()}">C</span><span><strong th:text="${currentUser.name}">Cliente</strong><small>Minha conta</small></span></div>
+ <nav aria-label="Navegação do cliente">
+  <a th:href="@{/cliente}" data-menu="inicio">Visão geral</a><a th:href="@{/catalogo}">Explorar equipamentos</a><a th:href="@{/orcamentos}" data-menu="orcamentos">Meus orçamentos</a><a th:href="@{/cliente/contratos}" data-menu="contratos">Minhas locações e contratos</a><a th:href="@{/cliente/chamados}" data-menu="chamados">Suporte</a><a th:href="@{/cliente/enderecos}" data-menu="enderecos">Meus endereços</a><a th:href="@{/cliente/perfil}" data-menu="perfil">Meu perfil</a>
+ </nav>
+ <form method="post" th:action="@{/logout}"><button class="client-logout" type="submit">Sair da conta</button></form>
+</aside>
+</body>
+</html>

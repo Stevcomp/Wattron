@@ -21,7 +21,8 @@ public class CadastroController {
     }
 
     @GetMapping("/cadastro")
-    public String formulario(Model model) {
+    public String formulario(Model model, org.springframework.security.core.Authentication authentication) {
+        if (authentication != null && authentication.isAuthenticated()) return destino(authentication);
         model.addAttribute("form", new CadastroClienteForm());
         return "public/cadastro";
     }
@@ -43,5 +44,13 @@ public class CadastroController {
     }
 
     @GetMapping("/login")
-    public String login() { return "public/login"; }
+    public String login(org.springframework.security.core.Authentication authentication) {
+        if (authentication != null && authentication.isAuthenticated()) return destino(authentication);
+        return "public/login";
+    }
+
+    private String destino(org.springframework.security.core.Authentication authentication) {
+        return authentication.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMINISTRADOR"))
+                ? "redirect:/admin" : "redirect:/cliente";
+    }
 }

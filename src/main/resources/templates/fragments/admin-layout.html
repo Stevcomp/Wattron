@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+<aside class="admin-sidebar" th:fragment="menu">
+ <button class="sidebar-toggle" type="button" data-sidebar-toggle aria-expanded="true" aria-label="Recolher menu">Recolher menu</button>
+ <a class="admin-brand" th:href="@{/admin}"><strong>WATTRON</strong><small>INDUSTRIAL · GESTÃO</small></a>
+ <div class="admin-identity"><span class="account-avatar" th:text="${#strings.substring(currentUser.name,0,1).toUpperCase()}">A</span><span><strong th:text="${currentUser.name}">Administrador</strong><small>Administrador</small></span></div>
+ <nav aria-label="Navegação administrativa">
+  <p>VISÃO GERAL</p><a th:href="@{/admin}" data-menu="dashboard">Visão geral</a>
+  <p>GESTÃO</p><a th:href="@{/admin/catalogo}" data-menu="catalogo">Equipamentos e categorias</a><a th:href="@{/admin/usuarios}" data-menu="clientes">Clientes e contas</a>
+  <p>OPERAÇÕES</p><a th:href="@{/admin/orcamentos}" data-menu="orcamentos">Orçamentos</a><a th:href="@{/admin/contratos}" data-menu="contratos">Contratos e locações</a><a th:href="@{/admin/devolucoes}" data-menu="devolucoes">Devoluções</a><a th:href="@{/admin/manutencoes}" data-menu="manutencoes">Manutenção</a>
+  <p>ATENDIMENTO</p><a th:href="@{/admin/chamados}" data-menu="chamados">Chamados</a>
+  <p>FINANCEIRO</p><a th:href="@{/admin/exportar/financeiro}" data-menu="relatorios">Relatórios financeiros</a>
+  <p>CONTA</p><a th:href="@{/catalogo}">Ver catálogo público</a>
+ </nav>
+ <form method="post" th:action="@{/logout}"><button class="admin-logout" type="submit">Sair da conta</button></form>
+</aside>
+</body>
+</html>

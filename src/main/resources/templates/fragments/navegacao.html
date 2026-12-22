@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header class="site-header" th:fragment="publica">
+  <a class="brand" th:href="@{/}" aria-label="Wattron Industrial, início">WATTRON<span>INDUSTRIAL</span></a>
+  <nav aria-label="Navegação principal">
+    <a th:href="@{/catalogo}">Equipamentos</a><a th:href="@{/sobre}">Sobre</a><a th:href="@{/contato}">Contato</a>
+    <a class="button button-small" th:if="${currentUser == null}" th:href="@{/login}">Acessar</a>
+    <details class="account-menu" th:if="${currentUser != null}">
+      <summary><span class="account-avatar" th:text="${#strings.substring(currentUser.name,0,1).toUpperCase()}">W</span><span th:text="${currentUser.name}">Conta</span><small th:text="${#strings.contains(currentUser.authorities.toString(),'ADMINISTRADOR') ? 'ADMINISTRADOR' : 'CLIENTE'}">CLIENTE</small></summary>
+      <div class="account-menu-panel">
+        <a th:if="${#strings.contains(currentUser.authorities.toString(),'ADMINISTRADOR')}" th:href="@{/admin}">Painel administrativo</a>
+        <a th:unless="${#strings.contains(currentUser.authorities.toString(),'ADMINISTRADOR')}" th:href="@{/cliente}">Meu painel</a>
+        <a th:unless="${#strings.contains(currentUser.authorities.toString(),'ADMINISTRADOR')}" th:href="@{/orcamentos}">Meus orçamentos</a>
+        <a th:unless="${#strings.contains(currentUser.authorities.toString(),'ADMINISTRADOR')}" th:href="@{/cliente/contratos}">Meus contratos</a>
+        <a th:unless="${#strings.contains(currentUser.authorities.toString(),'ADMINISTRADOR')}" th:href="@{/cliente/enderecos}">Meus endereços</a>
+        <a th:unless="${#strings.contains(currentUser.authorities.toString(),'ADMINISTRADOR')}" th:href="@{/cliente/chamados}">Suporte</a>
+        <a th:href="@{/catalogo}">Catálogo público</a>
+        <form method="post" th:action="@{/logout}"><button class="nav-button" type="submit">Sair</button></form>
+      </div>
+    </details>
+    <a th:if="${currentUser == null}" th:href="@{/cadastro}">Criar conta</a>
+  </nav>
+</header>
+</body>
+</html>

@@ -6,6 +6,7 @@ import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface PagamentoRepository extends JpaRepository<Pagamento, Long> {
+    long countByContrato_IdInAndStatus(java.util.Collection<Long> contratoIds, StatusPagamento status);
     boolean existsByContrato_IdAndStatus(Long contratoId, StatusPagamento status);
     Optional<Pagamento> findFirstByContrato_IdOrderByIdDesc(Long contratoId);
     @org.springframework.data.jpa.repository.Query("select coalesce(sum(p.valor),0) from Pagamento p where p.status=com.wattron.model.StatusPagamento.CONFIRMADO and p.id=(select min(p2.id) from Pagamento p2 where p2.contrato.id=p.contrato.id and p2.status=com.wattron.model.StatusPagamento.CONFIRMADO)")

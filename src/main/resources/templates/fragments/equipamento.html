@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+<article class="equipment-card" th:fragment="card(item)">
+ <a class="card-visual" th:href="@{/catalogo/{id}(id=${item.id})}" th:aria-label="|Ver detalhes de ${item.nome}|">
+  <span class="card-index" th:text="|W / ${item.id}|">W / 01</span>
+  <img class="machine-image" th:if="${item.imagemUrl != null and !#strings.isEmpty(item.imagemUrl)}" th:src="${item.imagemUrl}" th:alt="|${item.nome} ${item.marca} ${item.modelo}|" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+  <span class="machine-fallback" th:hidden="${item.imagemUrl != null and !#strings.isEmpty(item.imagemUrl)}" aria-hidden="true"></span>
+ </a>
+ <div class="card-body"><p class="eyebrow" th:text="${item.categoria.nome}">Categoria</p><h2 th:text="${item.nome}">Equipamento</h2><p th:text="|${item.marca} · ${item.modelo}|">Marca · Modelo</p><div class="card-bottom"><strong th:text="|R$ ${#numbers.formatDecimal(item.valorDiaria,1,'POINT',2,'COMMA')} / dia|">R$ 0,00 / dia</strong><a th:href="@{/catalogo/{id}(id=${item.id})}">Detalhes <span aria-hidden="true">→</span></a></div><a class="text-link" th:if="${currentUser == null or !#strings.contains(currentUser.authorities.toString(),'ADMINISTRADOR')}" th:href="@{/orcamentos/novo/{id}(id=${item.id})}">Solicitar orçamento</a></div>
+</article>
+</body>
+</html>

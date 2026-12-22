@@ -462,6 +462,23 @@ class OrcamentoIntegracaoTest {
                 .andExpect(status().isOk()).andExpect(view().name("cliente/inicio"));
         assertEquals("cliente-atualizado@example.com", usuarios.findByEmailIgnoreCase("cliente-atualizado@example.com").orElseThrow().getEmail());
     }
+
+    @Test
+    void usuariosAutenticadosNaoRecebemTelaDeLoginOuCadastroEPublicoExibePainel() throws Exception {
+        mvc.perform(get("/login").with(user("cliente@example.com").roles("CLIENTE")))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl("/cliente"));
+        mvc.perform(get("/cadastro").with(user("cliente@example.com").roles("CLIENTE")))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl("/cliente"));
+        mvc.perform(get("/catalogo").with(user("cliente@example.com").roles("CLIENTE")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Meu painel")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("Acessar"))));
+        mvc.perform(get("/catalogo").with(user("admin@example.com").roles("ADMINISTRADOR")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Painel administrativo")));
+    }
     @Test
     void administradorPodeRecusarOrcamentoPendenteELiberarReserva() throws Exception {
         var inicio = LocalDate.now().plusDays(2);

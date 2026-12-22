@@ -26,13 +26,25 @@ public class AreaClienteController {
     private final EnderecoRepository enderecos;
     private final PerfilClienteService perfilService;
     private final SecurityContextRepository securityContextRepository;
+    private final com.wattron.repository.OrcamentoRepository orcamentos;
+    private final com.wattron.repository.ContratoRepository contratos;
+    private final com.wattron.repository.PagamentoRepository pagamentos;
+    private final com.wattron.repository.LocacaoRepository locacoes;
 
     public AreaClienteController(ClienteRepository clientes, EnderecoRepository enderecos, PerfilClienteService perfilService,
-                                 SecurityContextRepository securityContextRepository) {
+                                 SecurityContextRepository securityContextRepository,
+                                 com.wattron.repository.OrcamentoRepository orcamentos,
+                                 com.wattron.repository.ContratoRepository contratos,
+                                 com.wattron.repository.PagamentoRepository pagamentos,
+                                 com.wattron.repository.LocacaoRepository locacoes) {
         this.clientes = clientes;
         this.enderecos = enderecos;
         this.perfilService = perfilService;
         this.securityContextRepository = securityContextRepository;
+        this.orcamentos = orcamentos;
+        this.contratos = contratos;
+        this.pagamentos = pagamentos;
+        this.locacoes = locacoes;
     }
 
     @org.springframework.web.bind.annotation.GetMapping("/cliente/perfil")
@@ -61,8 +73,29 @@ public class AreaClienteController {
 
     @GetMapping("/cliente")
     public String inicio(Authentication autenticacao, Model model) {
-        model.addAttribute("nome", autenticacao.getName());
+        var perfilCliente = clientes.findByUsuario_EmailIgnoreCase(autenticacao.getName()).orElse(null);
+        String nomeConta = perfilCliente == null ? autenticacao.getName().split("@")[0]
+                : perfilCliente.getUsuario().getNome().split(" ")[0];
+        model.addAttribute("nome", nomeConta);
         model.addAttribute("enderecos", enderecos.findAllByCliente_Usuario_EmailIgnoreCaseOrderByApelidoAsc(autenticacao.getName()));
+        var meusOrcamentos = orcamentos.findAllByCliente_Usuario_EmailIgnoreCaseOrderByIdDesc(autenticacao.getName());
+        var meusContratos = contratos.findAllByOrcamento_Cliente_Usuario_EmailIgnoreCaseOrderByIdDesc(autenticacao.getName());
+        var ativas = meusContratos.stream().filter(c -> c.getStatus() == com.wattron.model.StatusContrato.EM_ANDAMENTO
+                || c.getStatus() == com.wattron.model.StatusContrato.ATRASADO).toList();
+        var contratoIds = meusContratos.stream().map(com.wattron.model.Contrato::getId).toList();
+        var minhasLocacoes = contratoIds.isEmpty() ? java.util.List.<com.wattron.model.Locacao>of()
+                : locacoes.findAllByContrato_IdIn(contratoIds);
+        var proximaDevolucao = minhasLocacoes.stream()
+                .filter(l -> l.getStatus() == com.wattron.model.StatusLocacao.EM_ANDAMENTO || l.getStatus() == com.wattron.model.StatusLocacao.ATRASADA)
+                .map(com.wattron.model.Locacao::getDataFimPrevista).min(java.time.LocalDate::compareTo).orElse(null);
+        model.addAttribute("meusOrcamentos", meusOrcamentos);
+        model.addAttribute("meusContratos", meusContratos);
+        model.addAttribute("minhasLocacoes", minhasLocacoes);
+        model.addAttribute("locacoesAtivas", ativas.size());
+        model.addAttribute("orcamentosEmAndamento", meusOrcamentos.stream().filter(o -> o.getStatus() == com.wattron.model.StatusOrcamento.PENDENTE).count());
+        model.addAttribute("pagamentosPendentes", contratoIds.isEmpty() ? 0
+                : pagamentos.countByContrato_IdInAndStatus(contratoIds, com.wattron.model.StatusPagamento.PENDENTE));
+        model.addAttribute("proximaDevolucao", proximaDevolucao);
         return "cliente/inicio";
     }
 

@@ -8,6 +8,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
+import org.springframework.security.web.savedrequest.HttpSessionRequestCache;
 
 @Configuration
 public class SecurityConfig {
@@ -24,7 +25,19 @@ public class SecurityConfig {
                         .successHandler((request, response, authentication) -> {
                             boolean administrador = authentication.getAuthorities().stream()
                                     .anyMatch(authority -> authority.getAuthority().equals("ROLE_ADMINISTRADOR"));
-                            response.sendRedirect(request.getContextPath() + (administrador ? "/admin" : "/cliente"));
+                            String destino = administrador ? "/admin" : "/cliente";
+                            var cache = new HttpSessionRequestCache();
+                            var saved = cache.getRequest(request, response);
+                            if (saved != null) {
+                                var savedUri = java.net.URI.create(saved.getRedirectUrl());
+                                String path = savedUri.getPath();
+                                boolean autorizado = administrador ? path.startsWith("/admin/") || "/admin".equals(path)
+                                        : path.startsWith("/cliente/") || "/cliente".equals(path)
+                                          || path.startsWith("/orcamentos/") || "/orcamentos".equals(path);
+                                if (autorizado) destino = path + (savedUri.getRawQuery() == null ? "" : "?" + savedUri.getRawQuery());
+                                cache.removeRequest(request, response);
+                            }
+                            response.sendRedirect(request.getContextPath() + destino);
                         })
                         .permitAll())
                 .logout(logout -> logout.logoutSuccessUrl("/"))
