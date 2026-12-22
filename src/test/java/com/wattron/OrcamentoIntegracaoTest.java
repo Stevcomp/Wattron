@@ -48,6 +48,7 @@ import org.springframework.web.context.WebApplicationContext;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.http.MediaType;
 import org.springframework.transaction.annotation.Transactional;
 import jakarta.persistence.EntityManager;
 import static org.hamcrest.Matchers.containsString;
@@ -128,6 +129,21 @@ class OrcamentoIntegracaoTest {
 
         assertEquals(11, resultado.getModelAndView().getModel().get("totalResultados"));
         assertEquals(2, ((java.util.List<?>) resultado.getModelAndView().getModel().get("equipamentos")).size());
+    }
+
+    @Test
+    void faviconDaWattronEstaDisponivelParaVisitantesComTipoDeConteudoCorreto() throws Exception {
+        mvc.perform(get("/favicon.svg"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.valueOf("image/svg+xml")));
+        mvc.perform(get("/favicon-32x32.png"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.IMAGE_PNG));
+        mvc.perform(get("/favicon.ico"))
+                .andExpect(status().isOk());
+        mvc.perform(get("/apple-touch-icon.png"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.IMAGE_PNG));
     }
     @Test
     void disponibilidadeSubtraiUmaUnicaVezLocacoesReservasEManutencoes() {

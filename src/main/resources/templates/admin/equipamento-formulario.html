@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title th:text="${equipamentoId == null} ? 'Novo equipamento | Wattron' : 'Editar equipamento | Wattron'">Equipamento | Wattron</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title th:text="${equipamentoId == null} ? 'Novo equipamento | Wattron' : 'Editar equipamento | Wattron'">Equipamento | Wattron</title><link rel="stylesheet" th:href="@{/css/app.css}"><th:block th:replace="~{fragments/head :: favicon}"></th:block></head>
 <body><a class="skip-link" href="#main-content">Pular para o conteúdo</a>
 <aside th:replace="~{fragments/admin-layout :: menu}"></aside>
 <main id="main-content" tabindex="-1" class="section"><section class="form-panel"><p class="eyebrow">GESTÃO DO CATÁLOGO</p><h1 th:text="${equipamentoId == null} ? 'Novo equipamento' : 'Editar equipamento'">Equipamento</h1><div class="notice notice-error" role="alert" th:if="${erro}" th:text="${erro}"></div><div class="notice notice-error" role="alert" th:if="${#lists.isEmpty(categorias)}">Cadastre uma categoria ativa antes de incluir equipamentos.</div>

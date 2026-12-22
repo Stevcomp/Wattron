@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Agendar manutenção | Wattron</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Agendar manutenção | Wattron</title><link rel="stylesheet" th:href="@{/css/app.css}"><th:block th:replace="~{fragments/head :: favicon}"></th:block></head>
 <body><a class="skip-link" href="#main-content">Pular para o conteúdo</a>
 <aside th:replace="~{fragments/admin-layout :: menu}"></aside>
 <main id="main-content" tabindex="-1" class="section"><section class="form-panel"><p class="eyebrow">CONTROLE DE ESTOQUE</p><h1>Agendar manutenção</h1><p class="admin-intro">A quantidade informada será retirada da disponibilidade entre as datas selecionadas.</p><div class="notice notice-error" role="alert" th:if="${erro}" th:text="${erro}"></div>

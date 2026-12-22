@@ -17,7 +17,9 @@ public class SecurityConfig {
         return http
                 .securityContext(context -> context.securityContextRepository(securityContextRepository()))
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers("/", "/sobre", "/contato", "/catalogo/**", "/css/**", "/js/**", "/images/**", "/cadastro", "/login", "/error").permitAll()
+                        .requestMatchers("/", "/sobre", "/contato", "/catalogo/**", "/css/**", "/js/**", "/images/**",
+                                "/favicon.svg", "/favicon.ico", "/favicon-16x16.png", "/favicon-32x32.png",
+                                "/apple-touch-icon.png", "/cadastro", "/login", "/error").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMINISTRADOR")
                         .requestMatchers("/cliente/**", "/orcamentos/**").hasRole("CLIENTE")
                         .anyRequest().authenticated())
