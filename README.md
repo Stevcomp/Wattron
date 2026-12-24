@@ -27,7 +27,7 @@ O projeto nasceu como trabalho acadêmico desenvolvido em equipe e evoluiu de um
 
 A pasta [`docs/`](docs/) contém uma demonstração estática independente, feita para explorar os principais conceitos da Wattron diretamente no navegador. Ela apresenta catálogo com busca, filtros e ordenação, consulta demonstrativa de disponibilidade, simulação de orçamento e visões de cliente e administração. As interações e os registros de exemplo ficam no `localStorage` do navegador.
 
-A demonstração não se conecta à aplicação Java nem ao MySQL. Ela não oferece autenticação real, processamento de pagamentos ou persistência compartilhada entre usuários. A aplicação completa é executada localmente com Spring Boot e banco MySQL/MariaDB.
+A demonstração não se conecta à aplicação Java nem ao MySQL. Ela não oferece autenticação real, processamento de pagamentos ou persistência compartilhada entre usuários. A aplicação completa é executada localmente com Spring Boot e banco MySQL/MariaDB. A configuração em [`vercel.json`](vercel.json) define `docs/` como diretório de saída; depois da publicação, substitua o link relativo no cabeçalho pela URL pública da Vercel.
 
 ## Prévia do sistema
 
@@ -56,36 +56,89 @@ A demonstração não se conecta à aplicação Java nem ao MySQL. Ela não ofer
 
 ### Área do cliente
 
-- Dashboard com visão de orçamentos, contratos e locações.
-- Cadastro e manutenção de endereços e dados de perfil.
+- Dashboard personalizado com visão de orçamentos, contratos e locações.
+- Gerenciamento de perfil e endereços de entrega ou retirada.
 - Solicitação, consulta e cancelamento de orçamentos pendentes.
-- Acompanhamento de contratos, pagamentos demonstrativos e locações.
-- Solicitação de devolução, consulta de chamados e troca de mensagens com a equipe.
+- Cálculo de diárias e frete estimado durante a solicitação.
+- Acompanhamento de contratos, pagamentos simulados e histórico das locações vinculadas.
+- Solicitação de devolução de equipamentos.
 - Impressão de orçamento, contrato e comprovante demonstrativo.
+- Atendimento e suporte por chamados com histórico de mensagens.
 
 ### Área administrativa
 
-- Dashboard com indicadores de catálogo, estoque, receita, contratos, locações, devoluções, manutenção e chamados.
+- Dashboard com indicadores operacionais e financeiros, incluindo gráficos de receita e estoque.
 - Cadastro, edição e ativação de categorias e equipamentos.
-- Análise de orçamentos e gestão de contratos e locações.
-- Acompanhamento de devoluções, atrasos e condição dos equipamentos devolvidos.
+- Gestão de clientes e situação de contas e perfis.
+- Controle de estoque e disponibilidade por período.
+- Análise e gerenciamento de orçamentos.
+- Gerenciamento de contratos e locações.
+- Acompanhamento financeiro dos pagamentos demonstrativos.
+- Devoluções, atrasos e condição dos equipamentos recebidos.
 - Registro e acompanhamento de manutenções.
-- Gestão de usuários, situação das contas e perfis.
 - Atendimento de chamados e exportação de relatórios em CSV.
 
-## Tecnologias e competências
+## Tecnologias utilizadas
 
-| Camada | Tecnologias e práticas |
+| Camada | Tecnologia | Finalidade |
+| --- | --- | --- |
+| Linguagem | Java 21 | Implementar a aplicação e as regras de negócio. |
+| Framework | Spring Boot 4.2.0 | Configurar e executar o servidor da aplicação. |
+| Web | Spring MVC | Mapear requisições HTTP para controllers e respostas. |
+| Segurança | Spring Security | Autenticar usuários e restringir rotas por perfil. |
+| Persistência | Spring Data JPA e Hibernate | Mapear entidades e acessar o banco relacional. |
+| Templates | Thymeleaf | Renderizar páginas HTML no servidor. |
+| Interface | HTML5, CSS3 e JavaScript | Construir páginas responsivas e interações do navegador. |
+| Banco de dados | MySQL 8 ou MariaDB compatível | Persistir contas, catálogo, orçamentos e operações. |
+| Build | Maven Wrapper | Padronizar a execução do Maven sem exigir instalação global. |
+| Testes | JUnit, Spring Boot Test, Spring Security Test e H2 | Exercitar regras de negócio, integração MVC e autorização. |
+| Repositório e hospedagem estática | Git, GitHub e Vercel | Versionar o projeto e publicar a demonstração independente da pasta `docs/`. |
+
+## Arquitetura do sistema
+
+A aplicação principal é um monólito Spring MVC com renderização no servidor. Uma requisição passa pelo controller, que valida a entrada e chama o serviço responsável; os serviços concentram regras e transações, e os repositórios acessam o banco por JPA. O controller então prepara o modelo usado por um template Thymeleaf.
+
+```mermaid
+flowchart LR
+    B[Navegador] --> C[Controllers MVC]
+    C --> D[DTOs e validação]
+    C --> S[Services e regras de negócio]
+    S --> R[Repositories JPA]
+    R --> H[Hibernate]
+    H --> DB[(MySQL / MariaDB)]
+    C --> T[Templates Thymeleaf]
+    T --> B
+```
+
+| Camada | Responsabilidade |
 | --- | --- |
-| Linguagem e plataforma | Java 21 |
-| Aplicação web | Spring Boot 4.2.0, Spring MVC e Thymeleaf |
-| Persistência | Spring Data JPA, Hibernate e MySQL/MariaDB |
-| Segurança e validação | Spring Security, BCrypt, Bean Validation, controle de acesso por perfil e verificação de propriedade dos registros |
-| Interface | HTML semântico, CSS responsivo e JavaScript |
-| Testes | JUnit, Spring Boot Test, Spring Security Test e H2 |
-| Build | Maven Wrapper |
+| `controller` | Atender rotas, coordenar formulários e preparar modelos de tela. |
+| `service` | Aplicar regras de negócio e coordenar operações transacionais. |
+| `repository` | Consultar e persistir entidades com Spring Data JPA. |
+| `model` | Representar entidades e estados do domínio, como orçamento, contrato, locação e manutenção. |
+| `dto` | Transportar e validar dados recebidos dos formulários. |
+| `config` | Definir a cadeia de segurança e o codificador BCrypt. |
+| `templates` | Renderizar páginas públicas, de cliente e administrativas com Thymeleaf. |
+| `static` | Fornecer estilos CSS, JavaScript, ícones e imagens. |
 
-A arquitetura é um monólito dividido em controllers, serviços, repositórios, modelos e DTOs. Os controllers conectam as rotas e formulários aos serviços; regras de negócio e operações transacionais ficam nos serviços; Spring Data JPA e Hibernate fazem o acesso ao banco. As páginas do sistema são renderizadas no servidor com Thymeleaf.
+## Diferenciais técnicos
+
+- **Acesso por perfil:** Spring Security limita as rotas administrativas a `ADMINISTRADOR` e as rotas privadas do cliente a `CLIENTE`.
+- **Senhas e CSRF:** senhas são codificadas com BCrypt; a proteção CSRF padrão do Spring Security permanece ativa nos formulários mutáveis.
+- **Validação no servidor:** DTOs com Bean Validation e verificações de propriedade impedem que o usuário opere endereços, orçamentos ou contratos de outra conta.
+- **Reserva transacional de estoque:** a solicitação de orçamento usa transação e bloqueio pessimista do equipamento antes de conferir a disponibilidade e reservar unidades.
+- **Disponibilidade por período:** consultas consideram reservas válidas, locações ativas e unidades em manutenção nas datas pedidas.
+- **Expiração de reservas:** orçamentos pendentes reservam estoque por 30 minutos; um serviço agendado expira reservas vencidas.
+- **Frete configurável:** a tarifa por quilômetro vem da variável `WATTRON_FREIGHT_PER_KM`; frete e tarifa usados ficam registrados no orçamento.
+- **Devolução ligada à manutenção:** a equipe registra condição e observações da devolução e pode encaminhar o equipamento para manutenção.
+- **Relatórios CSV:** a área administrativa exporta dados de equipamentos, clientes, contratos, pagamentos, locações e indicadores financeiros.
+- **Testes automatizados:** a suíte inclui testes unitários e integração MVC com H2, cobrindo regras de negócio e acesso por perfil.
+
+O banco usa `ddl-auto=validate` para conferir o esquema na inicialização, evitando alterações automáticas de tabelas. H2 é usado apenas nos testes; compatibilidade final com MySQL/MariaDB precisa de validação nesse banco.
+
+## Evolução do projeto
+
+A Wattron começou como uma aplicação acadêmica em PHP, com páginas e responsabilidades distribuídas entre as áreas pública, cliente e administrativa. A versão atual migra a aplicação para Java 21 e Spring Boot, organiza o código em camadas e concentra regras reutilizáveis em serviços transacionais. Essa estrutura facilita a manutenção, o controle de acesso e a cobertura automatizada. O histórico do repositório mantém a evolução e os créditos do trabalho em equipe.
 
 ## Executar localmente
 
@@ -95,15 +148,29 @@ A arquitetura é um monólito dividido em controllers, serviços, repositórios,
 - MySQL 8 ou MariaDB compatível em execução.
 - Maven Wrapper incluído no repositório (`mvnw.cmd` no Windows e `mvnw` em Linux/macOS).
 
-### 1. Preparar o banco
+### 1. Obter o código e conferir o Java
 
-Inicie o MySQL/MariaDB e importe [`Wattron.sql`](Wattron.sql) em uma instalação nova. O script cria o banco `wattron`, as tabelas relacionais e categorias e equipamentos demonstrativos. Ele não apaga tabelas ou registros existentes.
+```bash
+git clone https://github.com/Stevcomp/Wattron.git
+cd Wattron
+java -version
+```
 
-Crie um usuário de aplicação com acesso ao banco `wattron`. Para atualizar uma instalação existente com os dados incrementais de catálogo, use [`catalogo-incremental.sql`](catalogo-incremental.sql); o script é idempotente e preserva os produtos existentes.
+Instale e configure o JDK 21 se `java -version` não indicar essa versão. O Maven Wrapper usa o Java disponível no ambiente.
+
+### 2. Preparar o banco
+
+Inicie o MySQL/MariaDB e importe [`Wattron.sql`](Wattron.sql) em uma instalação nova. O script de instalação cria o banco `wattron`, as tabelas relacionais e categorias e equipamentos demonstrativos. Ele não apaga tabelas ou registros existentes. Por exemplo, com o cliente MySQL:
+
+```bash
+mysql -u root -p < Wattron.sql
+```
+
+Crie então um usuário de aplicação com acesso ao banco `wattron`. Para uma base já instalada, [`catalogo-incremental.sql`](catalogo-incremental.sql) atualiza somente os dados demonstrativos de categorias e equipamentos; não substitui o esquema de `Wattron.sql` nem apaga produtos existentes.
 
 O Hibernate está configurado com `ddl-auto=validate`: a aplicação valida o esquema, mas não cria nem altera tabelas automaticamente. Cadastros de clientes e administradores não são inseridos pela carga SQL.
 
-### 2. Configurar variáveis de ambiente
+### 3. Configurar variáveis de ambiente
 
 O arquivo [`.env.example`](.env.example) serve como referência. O Spring Boot não carrega `.env` automaticamente; defina as variáveis no ambiente do processo que inicia a aplicação.
 
@@ -125,13 +192,13 @@ $env:WATTRON_DB_USER = 'wattron_app'
 $env:WATTRON_DB_PASSWORD = 'sua-senha-local'
 ```
 
-### 3. Criar o primeiro administrador (opcional)
+### 4. Criar o primeiro administrador (opcional)
 
 Para habilitar a criação inicial do administrador, defina juntas as três variáveis `WATTRON_BOOTSTRAP_ADMIN_*` antes da primeira inicialização. A senha precisa ter pelo menos 16 caracteres; ela é armazenada com BCrypt. O bootstrap cria uma conta apenas quando ainda não existe administrador ativo. Depois de iniciar, remova as três variáveis do ambiente. O projeto não fornece uma senha administrativa fixa.
 
-O cadastro público cria contas de cliente. Após autenticar, clientes são direcionados à área `/cliente` e administradores à área `/admin`.
+O cadastro público em `/cadastro` cria contas de cliente, que podem entrar em `/login`. Após autenticar, clientes são direcionados à área `/cliente` e administradores à área `/admin`.
 
-### 4. Iniciar a aplicação
+### 5. Iniciar a aplicação
 
 No Windows, o script [`iniciar.ps1`](iniciar.ps1) verifica a conexão com o MySQL e a disponibilidade da porta antes de executar o Maven:
 
@@ -176,7 +243,9 @@ Para gerar o pacote executável:
 .\mvnw.cmd clean package
 ```
 
-Em Linux ou macOS, use `./mvnw clean test` e `./mvnw clean package`. A suíte cobre regras de orçamento, cadastro, perfil, contratos, exportação CSV, bootstrap administrativo e integração de orçamento. Os testes com H2 não substituem uma validação de compatibilidade do SQL em MySQL/MariaDB.
+Em Linux ou macOS, use `./mvnw clean test` e `./mvnw clean package`. A suíte cobre cálculo e solicitação de orçamento, disponibilidade e reserva, cadastro, perfil, contratos, pagamentos simulados, devolução, manutenção, exportação CSV, bootstrap administrativo e autorização de rotas. Na última execução de `clean test`, foram aprovados **52 testes**, com **0 falhas, 0 erros e 0 ignorados**. Os relatórios do Surefire ficam em `target/surefire-reports/`; o JAR executável gerado por `package` fica em `target/wattron-1.0.0-SNAPSHOT.jar`.
+
+Os testes de integração usam H2 em memória no modo MySQL; não validam completamente dialeto, esquema nem bloqueios concorrentes em MySQL/MariaDB real. A compatibilidade com MariaDB deve ser verificada separadamente nesse banco.
 
 ## Estrutura do repositório
 
@@ -197,4 +266,6 @@ O pagamento e a entrega são demonstrativos. A aplicação não integra um prove
 
 ## Créditos
 
-Projeto acadêmico desenvolvido em equipe. A evolução para Java e Spring Boot mantém o histórico Git e os créditos dos participantes registrados no repositório.
+Projeto acadêmico desenvolvido em equipe. A evolução para Java e Spring Boot mantém o histórico Git e os créditos dos participantes registrados no repositório. O histórico identifica contribuições de [Miguel Cantarino](https://github.com/miglizz08) e [Felipe Stevanato](https://github.com/Stevcomp), entre outros colaboradores.
+
+Os README e relatórios históricos consultados não trazem a instituição de ensino nem uma relação formal completa dos integrantes. Esses dados não foram presumidos; podem ser acrescentados quando confirmados pela equipe.
